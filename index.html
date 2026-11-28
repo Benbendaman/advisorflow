@@ -1387,6 +1387,7 @@ const PRESENTATIONS = [
   { id:'invest101', label:'Investment Foundations 101', clientTpl:'tpl-invest101-client', notesTpl:'tpl-invest101-notes' },
   { id:'estate', label:'Estate Planning', clientTpl:'tpl-estate-client', notesTpl:'tpl-estate-notes' },
   { id:'introfp', label:'Introduction to Financial Planning', clientTpl:'tpl-introfp-client', notesTpl:'tpl-introfp-notes' },
+  { id:'pwe', label:'AIA Platinum Wealth Elite 2.0', clientTpl:'tpl-pwe-client', notesTpl:'tpl-pwe-notes' },
 ];
 // effective pipeline stage: clients ride the pipeline only through an open case
 function effStage(p){ return p.stage==='onboarded' ? (p.activeCase ? p.activeCase.stage : null) : p.stage; }
@@ -13829,6 +13830,635 @@ h1{font-size:1.4rem;font-weight:800;color:#f0f6fc;margin-bottom:6px;}
 </div>
 </body>
 </html></template>
+
+<template id="tpl-pwe-client"><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIA Platinum Wealth Elite 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1c2b3a; --navy-deep:#141f2b; --bronze:#a3763f; --bronze-light:#c99a5f;
+    --teal:#4d7a68; --red:#b4492f; --red-soft:#f6e4dd; --cream:#faf7f2; --paper:#ffffff;
+    --ink:#232323; --muted:#6b6f76; --line:#e4ddd2;
+    --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.55}
+  section{max-width:1120px;margin:0 auto;padding:72px 32px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+  h1,h2,h3{font-family:var(--serif);color:var(--navy);font-weight:600;margin:0}
+  h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:12px 0 16px}
+  h2{font-size:clamp(26px,3.2vw,38px);line-height:1.15;margin:10px 0 12px}
+  .lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0}
+  .hero{padding-top:96px}
+  .hero-chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .chip{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:180px}
+  .chip b{display:block;font-family:var(--serif);font-size:24px;color:var(--navy)}
+  .chip span{font-size:12.5px;color:var(--muted)}
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card .num{font-family:var(--serif);font-size:30px;color:var(--line);font-weight:700;line-height:1}
+  .card h3{font-size:20px;margin:10px 0 6px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .formula{background:var(--navy);color:#f4f1ea;border-radius:18px;padding:26px 30px;margin-top:26px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+  .formula .f{font-family:var(--serif);font-size:clamp(20px,2.4vw,28px);line-height:1.4}
+  .formula .f em{font-style:normal;color:var(--bronze-light)}
+  .formula p{margin:10px 0 0;color:#c9cfd6;font-size:14px}
+  .ratebars{display:flex;align-items:flex-end;gap:8px;height:150px}
+  .ratebars div{flex:1;background:var(--bronze-light);border-radius:6px 6px 0 0;position:relative;min-height:3px}
+  .ratebars div span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:11px;color:#c9cfd6;white-space:nowrap}
+  .ratebars div i{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;color:#f4f1ea;font-style:normal;white-space:nowrap}
+  .ratecap{font-size:12px;color:#c9cfd6;margin-top:30px}
+  .spiral{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+  .spiral div{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:14px;font-size:14px;color:var(--ink)}
+  .spiral div b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+
+  /* calculator */
+  .calc{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;grid-template-columns:320px 1fr;gap:28px;margin-top:24px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin-bottom:6px}
+  .field input[type=text],.field input[type=number]{width:100%;font:600 18px var(--serif);color:var(--navy);border:none;border-bottom:2px solid var(--line);background:transparent;padding:4px 2px 6px;outline:none}
+  .field input:focus{border-bottom-color:var(--bronze)}
+  .field .row{display:flex;align-items:baseline;gap:8px}
+  .field .row span{color:var(--muted);font-size:14px}
+  .field input[type=range]{width:100%;accent-color:var(--bronze)}
+  .rv{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .rv b{font-family:var(--serif);font-size:20px;color:var(--navy)}
+  .toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);cursor:pointer}
+  .toggle input{width:18px;height:18px;accent-color:var(--bronze)}
+  .xbtn{margin-top:18px;width:100%;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:600 13.5px var(--sans);padding:11px 14px;border-radius:10px;cursor:pointer}
+  .xbtn:hover{background:var(--bronze);border-color:var(--bronze)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+  .status{border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .status.ok{background:#e6f0eb;border:1px solid #bcd6c9}
+  .status.bad{background:var(--red-soft);border:1px solid #e9bfb1}
+  .status .s1{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .status.ok .s1{color:var(--teal)} .status.bad .s1{color:var(--red)}
+  .status .s2{font-family:var(--serif);font-size:30px;color:var(--navy);line-height:1.15}
+  .status .s3{font-size:13.5px;color:var(--muted);max-width:44ch}
+  .mcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .mcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .mcard .a{font-size:12px;font-weight:700;color:var(--navy)}
+  .mcard .v{font-family:var(--serif);font-size:22px;color:var(--navy);margin-top:2px}
+  .mcard .d{font-size:11.5px;color:var(--muted)}
+  .mcard.gone{background:#faf3f0;border-color:#efd2c7}
+  .mcard.gone .v{color:var(--red);font-size:17px}
+  .chartbox{border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;margin-top:14px;position:relative}
+  .chartbox h4{margin:0 0 2px;font-size:13.5px;color:var(--navy)}
+  .chartbox .sub{font-size:12px;color:var(--muted);margin:0 0 4px}
+  svg.ch{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink);margin:4px 2px}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .tt{position:absolute;pointer-events:none;background:var(--navy);color:#f4f1ea;padding:9px 12px;border-radius:8px;font-size:12px;line-height:1.55;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+  .tt.on{opacity:1}
+  .tt b{font-family:var(--serif);font-size:14px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  table.sc{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.sc th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+  table.sc td{padding:7px 8px;border-bottom:1px solid var(--line)}
+  table.sc tr.you td{background:#fbf6ee;font-weight:600}
+  table.sc td.bad{color:var(--red);font-weight:600} table.sc td.ok{color:var(--teal);font-weight:600}
+  .solver{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .solver h4{margin:0 0 8px;font-size:13.5px;color:var(--navy)}
+  .solver select{font:600 14px var(--sans);border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--navy)}
+  .solver .big{font-family:var(--serif);font-size:26px;color:var(--navy);margin-top:8px}
+  .solver .d{font-size:12.5px;color:var(--muted)}
+  .points{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+  .points .card p{font-size:14px}
+  .fine{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:26px}
+  @media(max-width:900px){.calc{grid-template-columns:1fr}.cards3,.spiral,.points,.twocol{grid-template-columns:1fr}.mcards{grid-template-columns:repeat(2,1fr)}.formula{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="kicker">AIA Platinum Wealth Elite 2.0 &middot; Single Premium</div>
+  <h1>Lifetime cover, funded<br>by one premium.</h1>
+  <p class="lede">One single premium buys a large insured amount for life, with your money invested in the fund you choose. How long that cover lasts depends on one thing: whether the policy value keeps up with the cost of insurance as you age.</p>
+  <div class="hero-chips">
+    <div class="chip"><b id="hSA">S$500,000</b><span>Insured amount</span></div>
+    <div class="chip"><b id="hSP">S$18,928</b><span>Single premium, paid once</span></div>
+    <div class="chip"><b id="hLapse">Age 66</b><span id="hLapseSub">Cover lasts to, at 4% p.a.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">How it works</div>
+  <h2>Three moving parts</h2>
+  <div class="cards3">
+    <div class="card"><div class="num">01</div><h3>One premium in</h3><p>95% of the single premium is invested in your chosen fund (5% premium charge). Nothing more is due, unless you choose to top up.</p></div>
+    <div class="card"><div class="num">02</div><h3>Cover is the higher of two</h3><p>On death or terminal illness the policy pays the insured amount or the policy value, whichever is higher. The policy runs to age 122.</p></div>
+    <div class="card"><div class="num">03</div><h3>Charges come from the policy</h3><p>Each month an insurance charge is deducted from the policy value. The first 3 years are waived (Free Legacy Cover). An admin charge applies in years 1 to 4.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">The insurance charge</div>
+  <h2>You pay for the gap, at your age&rsquo;s rate</h2>
+  <div class="formula">
+    <div>
+      <div class="f">Monthly charge = <em>rate for your age</em> &divide; 12 &times; (<em>insured amount</em> &minus; <em>policy value</em>)</div>
+      <p>The bigger the policy value, the smaller the gap you pay insurance on. If the policy value ever exceeds the insured amount, the charge stops. The rate is set by your age each year, and it climbs steeply.</p>
+    </div>
+    <div>
+      <div class="ratebars" id="rateBars"></div>
+      <div class="ratecap">Annual rate per S$1,000 of gap, male non-smoker</div>
+    </div>
+  </div>
+  <div class="spiral">
+    <div><b>1. Weak returns</b>The policy value grows slower than planned.</div>
+    <div><b>2. Bigger gap</b>More of the insured amount is &ldquo;at risk&rdquo;, so more is charged.</div>
+    <div><b>3. Higher rate</b>Every birthday the rate per S$1,000 rises.</div>
+    <div><b>4. Lapse</b>Charges outrun growth. When the value hits zero, the policy ends.</div>
+  </div>
+</section>
+
+<section id="calculator">
+  <div class="kicker">Run the numbers</div>
+  <h2 id="calcTitle">How long does the cover last?</h2>
+  <p class="lede">Change the age, insured amount, premium and fund return. The policy value, insurance charge and lapse age update instantly.</p>
+  <div class="calc">
+    <div>
+      <div class="field"><label>Client name (optional)</label><input type="text" id="iName" placeholder="e.g. Jordan" autocomplete="off"></div>
+      <div class="field"><label>Age next policy (age last birthday)</label><div class="row"><input type="number" id="iAge" min="18" max="65" value="27"><span>18 to 65</span></div></div>
+      <div class="field"><label>Insured amount</label><div class="row"><span>S$</span><input type="number" id="iSA" min="100000" step="50000" value="500000"></div></div>
+      <div class="field"><label>Single premium (from AIA quote)</label><div class="row"><span>S$</span><input type="number" id="iSP" min="1000" step="100" value="18928"></div></div>
+      <div class="field"><div class="rv"><span style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);font-size:12px">Fund return p.a.</span><b id="vR">4.0%</b></div>
+        <input type="range" id="iR" min="0" max="12" step="0.25" value="4">
+        <div class="note">Before the 1% p.a. fund management charge, the same basis as AIA&rsquo;s 0%, 4% and 8% illustrations.</div></div>
+      <div class="field"><label class="toggle"><input type="checkbox" id="iTPD" checked> Include TPD rider (to age 70)</label></div>
+      <div class="note">Insurance rates: AIA standard life, male non-smoker. Single premium only.</div>
+      <button type="button" class="xbtn" id="xlsxBtn">&#8681; Download the calculation (Excel)</button>
+      <div class="note" style="margin-top:6px">Every figure in the spreadsheet is a live formula, month by month, using AIA&rsquo;s published rates. Change any yellow cell and it recalculates.</div>
+    </div>
+    <div>
+      <div class="status" id="status"></div>
+      <div class="mcards" id="mcards"></div>
+      <div class="chartbox" id="pvBox">
+        <h4>Policy value vs. what you are insured for</h4>
+        <p class="sub">Hover the chart to see any age. The red line marks where the policy lapses.</p>
+        <div class="legend"><span><i style="background:var(--teal)"></i>Policy value</span><span><i style="background:var(--bronze-light)"></i>Insurance charge per year (right scale)</span></div>
+        <svg class="ch" id="pvChart" viewBox="0 0 720 300"></svg>
+        <div class="tt" id="tt"></div>
+      </div>
+      <div class="twocol">
+        <div class="solver">
+          <h4>Same client, different returns</h4>
+          <table class="sc" id="scTable"></table>
+        </div>
+        <div class="solver">
+          <h4>Premium needed to keep cover to</h4>
+          <div>Age <select id="iTarget"><option>85</option><option>90</option><option selected>100</option></select> at <b id="vR2">4.0%</b> p.a.</div>
+          <div class="big" id="solveOut">S$0</div>
+          <div class="d" id="solveSub"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Before you decide</div>
+  <h2>What to keep in mind</h2>
+  <div class="points">
+    <div class="card"><h3>The return drives everything</h3><p>The lapse age is very sensitive to the fund return. A small shortfall each year, compounded over decades, can cost many years of cover. Review the policy value regularly, not just at claim time.</p></div>
+    <div class="card"><h3>Top-ups keep it alive</h3><p>If returns fall short, a top-up (3% charge) adds to the policy value and shrinks the gap you pay insurance on. Topping up early is far cheaper than topping up late, when rates are high.</p></div>
+    <div class="card"><h3>Early exit costs</h3><p>Surrendering in years 1 to 5 carries a charge on the single premium units: 18%, 15%, 12%, 8%, then 4%. From year 6 there is no surrender charge.</p></div>
+    <div class="card"><h3>Nothing here is guaranteed</h3><p>Fund returns, insurance rates and charges are not guaranteed and AIA can revise charges with notice. The policy value can fall, and the policy ends if it reaches zero.</p></div>
+  </div>
+  <p class="fine">Illustration only, not a Policy Illustration. Calculated monthly using AIA Platinum Wealth Elite 2.0 charges from the Product Summary (ver 2.0, 072025) and AIA&rsquo;s standard-life insurance risk charge rates for a male non-smoker: 5% premium charge, administration charge on the insured amount in years 1 to 4 by entry age, insurance risk charge on the sum at risk waived in years 1 to 3 (Free Legacy Cover), TPD rider charge to age 70 if selected, and a 1% p.a. fund management charge. Rates for ages under 27 use the age 27 rate. Excludes Vitality Fund Boost, withdrawals and top-ups. Checked against an AIA illustration (S$500,000, age 27, S$18,928 single premium): matches to the dollar at 0% and 4% p.a. Refer to the Policy Illustration and Product Summary for actual values.</p>
+</section>
+
+<script>
+(function(){
+  var IRC = [0.212, 0.212, 0.211, 0.218, 0.227, 0.243, 0.245, 0.269, 0.285, 0.305, 0.337, 0.363, 0.391, 0.424, 0.484, 0.53, 0.57, 0.615, 0.662, 0.716, 0.773, 0.83, 0.905, 0.989, 1.087, 1.2, 1.323, 1.439, 1.529, 1.628, 1.756, 1.949, 2.159, 2.439, 2.709, 3.011, 3.34, 3.708, 4.088, 4.51, 4.983, 5.527, 6.181, 7.184, 8.008, 8.952, 10.049, 11.298, 12.795, 15.176, 16.933, 18.905, 21.107, 25.016, 28.702, 32.853, 37.371, 42.45, 48.549, 55.958, 64.342, 73.415, 83.229, 95.524, 108.751, 123.696, 142.598, 160.566, 179.342, 199.844, 221.857, 247.565, 275.194, 292.363, 305.132, 318.608, 332.833, 347.858, 363.736, 380.524, 398.277, 417.057, 436.937, 457.987, 480.284, 503.915, 527.764, 550.678, 572.746, 592.411, 610.206, 625.668, 635.531, 645.59, 648.844];            // basic plan, attained age 27..121, per S$1,000 sum at risk p.a.
+  var TPD = [0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.07, 0.08, 0.08, 0.08, 0.08, 0.09, 0.09, 0.09, 0.1, 0.1, 0.1, 0.1, 0.11, 0.11, 0.11, 0.12, 0.12, 0.13, 0.13, 0.14, 0.15, 0.16, 0.17, 0.19, 0.2, 0.22, 0.25, 0.27, 0.3, 0.34, 0.37, 0.42, 0.47, 0.52, 0.58, 0.65, 0.72, 0.81, 0.9, 1.0, 1.11, 1.22, 1.36, 1.5, 1.66, 1.84, 2.04, 2.26, 2.51, 2.78, 3.08];            // TPD rider, attained age 0..69, male non-smoker
+  var AMC = 0.01;
+  function ircRate(a){ if(a<27) return IRC[0]; if(a>121) return 0; return IRC[a-27]; }
+  function tpdRate(a){ return (a>=0 && a<70) ? TPD[a] : 0; }
+  function adminRate(e){ return e<=20?.0016:e<=25?.0018:e<=30?.0024:e<=35?.0032:e<=40?.004:e<=45?.0053:e<=50?.0066:e<=60?.0092:.0104; }
+  var SURR=[.18,.15,.12,.08,.04];
+
+  // monthly projection to age 122. Charges at the start of each month, then growth at (1 + r - AMC)^(1/12).
+  function project(age, SA, SP, r, tpd){
+    var pv = SP*0.95, gm = Math.pow(1+r-AMC, 1/12), adm = SA*adminRate(age)/12;
+    var rows=[], lapse=null;
+    for(var y=1; age+y-1<122; y++){
+      var a=age+y-1, rate=(ircRate(a)+(tpd?tpdRate(a):0))/1000/12, chg=0, ins=0;
+      for(var m=0;m<12;m++){
+        var c = y<=4 ? adm : 0, ic = y>3 ? rate*Math.max(0,SA-pv) : 0;
+        c+=ic; chg+=c; ins+=ic; pv-=c;
+        if(pv<=0){ pv=0; lapse={year:y, age:age+y, month:m+1}; break; }
+        pv*=gm;
+      }
+      rows.push({year:y, age:age+y, pv:pv, sv:pv*(1-(y<=5?SURR[y-1]:0)), ins:ins, chg:chg, db: pv>0?Math.max(SA,pv):0});
+      if(lapse) break;
+    }
+    return {rows:rows, lapse:lapse};
+  }
+  function solvePremium(age, SA, r, tpd, target){
+    var lo=100, hi=SA*1.5;
+    function ok(sp){ var p=project(age,SA,sp,r,tpd); return !p.lapse || p.lapse.age>target; }
+    if(!ok(hi)) return null;
+    for(var i=0;i<40;i++){ var mid=(lo+hi)/2; if(ok(mid)) hi=mid; else lo=mid; }
+    return Math.ceil(hi);
+  }
+  window.PWE = {project:project, solvePremium:solvePremium};
+
+  var $=function(id){return document.getElementById(id);};
+  function money(n){ return 'S$'+Math.round(n).toLocaleString('en-US'); }
+  function compact(n){ return n>=1e6?'S$'+(n/1e6).toFixed(1)+'M':n>=1e3?'S$'+Math.round(n/1e3)+'k':'S$'+Math.round(n); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  // rate bars in the formula card
+  (function(){
+    var ages=[30,40,50,60,70,80], mx=ircRate(80);
+    $('rateBars').innerHTML=ages.map(function(a){ var v=ircRate(a); return '<div style="height:'+Math.max(2,v/mx*100)+'%"><i>'+v.toFixed(2)+'</i><span>Age '+a+'</span></div>'; }).join('');
+  })();
+
+  var chartState=null;
+  function inputs(){
+    var age=Math.max(18,Math.min(65,parseInt($('iAge').value,10)||27));
+    var SA=Math.max(10000,parseFloat($('iSA').value)||500000);
+    var SP=Math.max(0,parseFloat($('iSP').value)||0);
+    var r=parseFloat($('iR').value)/100;
+    return {age:age,SA:SA,SP:SP,r:r,tpd:$('iTPD').checked,name:($('iName').value||'').trim()};
+  }
+  function render(){
+    var I=inputs(), P=project(I.age,I.SA,I.SP,I.r,I.tpd), rp=(I.r*100).toFixed(2).replace(/0$/,'').replace(/\.0$/,'.0');
+    $('vR').textContent=$('vR2').textContent=(I.r*100).toFixed(I.r*100%1?2:1).replace(/(\.\d)0$/,'$1')+'%';
+    $('calcTitle').innerHTML = I.name ? 'How long does '+esc(I.name)+'&rsquo;s cover last?' : 'How long does the cover last?';
+    $('hSA').textContent=money(I.SA); $('hSP').textContent=money(I.SP);
+    $('hLapse').textContent = P.lapse ? 'Age '+P.lapse.age : 'Age 122';
+    $('hLapseSub').textContent = 'Cover lasts to, at '+$('vR').textContent+' p.a.';
+    // status
+    var st=$('status');
+    if(P.lapse){
+      st.className='status bad';
+      st.innerHTML='<div><div class="s1">Policy lapses</div><div class="s2">Around age '+P.lapse.age+'</div></div><div class="s3">At '+$('vR').textContent+' p.a. the policy value runs out in policy year '+P.lapse.year+'. The '+money(I.SA)+' cover ends with it, unless topped up.</div>';
+    } else {
+      var last=P.rows[P.rows.length-1];
+      st.className='status ok';
+      st.innerHTML='<div><div class="s1">Cover lasts for life</div><div class="s2">To age 122</div></div><div class="s3">At '+$('vR').textContent+' p.a. the policy value outgrows the insurance charges. Projected policy value at 100: '+money((P.rows.find(function(x){return x.age===100;})||last).pv)+'.</div>';
+    }
+    // milestone cards
+    $('mcards').innerHTML=[55,65,75,85].filter(function(a){return a>I.age;}).slice(0,4).map(function(a){
+      var row=P.rows.find(function(x){return x.age===a;});
+      if(!row||row.pv<=0) return '<div class="mcard gone"><div class="a">Age '+a+'</div><div class="v">Lapsed</div><div class="d">No cover</div></div>';
+      return '<div class="mcard"><div class="a">Age '+a+'</div><div class="v">'+money(row.pv)+'</div><div class="d">Policy value &middot; cover '+compact(row.db)+'</div></div>';
+    }).join('');
+    drawChart(I,P);
+    // scenarios
+    var rates=[0,0.04,0.06,0.08]; if(rates.indexOf(I.r)<0) rates.push(I.r); rates.sort(function(a,b){return a-b;});
+    $('scTable').innerHTML='<tr><th>Return p.a.</th><th>Cover lasts to</th><th>Value at 65</th></tr>'+rates.map(function(r){
+      var p=project(I.age,I.SA,I.SP,r,I.tpd), v65=p.rows.find(function(x){return x.age===65;});
+      return '<tr class="'+(r===I.r?'you':'')+'"><td>'+(r*100).toFixed(r*100%1?2:1).replace(/(\.\d)0$/,'$1')+'%'+(r===I.r?' (selected)':'')+'</td><td class="'+(p.lapse?'bad':'ok')+'">'+(p.lapse?'Age '+p.lapse.age:'Life (122)')+'</td><td>'+(I.age<65?(v65&&v65.pv>0?money(v65.pv):'Lapsed'):'n/a')+'</td></tr>';
+    }).join('');
+    solve();
+  }
+  function solve(){
+    var I=inputs(), t=parseInt($('iTarget').value,10);
+    if(t<=I.age){ $('solveOut').textContent='n/a'; $('solveSub').textContent='Target age is below the client\'s age.'; return; }
+    var need=solvePremium(I.age,I.SA,I.r,I.tpd,t);
+    if(need===null){ $('solveOut').textContent='Not achievable'; $('solveSub').textContent='Even a premium of 150% of the insured amount does not last to age '+t+' at this return.'; return; }
+    $('solveOut').textContent=money(need);
+    var diff=need-I.SP;
+    $('solveSub').textContent = diff>0 ? (money(diff)+' more than the current premium of '+money(I.SP)+'.') : ('The current premium of '+money(I.SP)+' already lasts past age '+t+'.');
+  }
+
+  function drawChart(I,P){
+    var W=720,H=300,pl=62,pr=58,pt=18,pb=34, iw=W-pl-pr, ih=H-pt-pb;
+    var endAge = P.lapse ? Math.min(122, Math.max(P.lapse.age+6, 70)) : 100;
+    var rows=P.rows.filter(function(x){return x.age<=endAge;});
+    var startAge=I.age;
+    var maxPV=Math.max(I.SP, 1); rows.forEach(function(x){ if(x.pv>maxPV) maxPV=x.pv; }); maxPV*=1.12;
+    var maxIns=1; rows.forEach(function(x){ if(x.ins>maxIns) maxIns=x.ins; }); maxIns*=1.25;
+    var X=function(a){return pl+iw*(a-startAge)/(endAge-startAge);}, Y=function(v){return pt+ih-ih*v/maxPV;}, Y2=function(v){return pt+ih-ih*v/maxIns;};
+    var g='';
+    for(var k=0;k<=4;k++){ var v=maxPV*k/4,y=Y(v); g+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#eee6da"/><text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="10.5" fill="#6b6f76" font-family="Inter">'+compact(v)+'</text>';
+      var v2=maxIns*k/4; g+='<text x="'+(W-pr+8)+'" y="'+(Y2(v2)+4)+'" font-size="10.5" fill="#a3763f" font-family="Inter">'+compact(v2)+'</text>'; }
+    var step=(endAge-startAge)>50?10:5, xl='';
+    for(var a=Math.ceil(startAge/step)*step;a<=endAge;a+=step){ xl+='<text x="'+X(a)+'" y="'+(H-12)+'" text-anchor="middle" font-size="10.5" fill="#6b6f76" font-family="Inter">'+a+'</text>'; }
+    xl+='<text x="'+(pl-8)+'" y="'+(H-12)+'" text-anchor="end" font-size="10.5" fill="#6b6f76" font-family="Inter">Age</text>';
+    var bw=Math.max(1.5, iw/(endAge-startAge)*0.62), bars='';
+    rows.forEach(function(x){ if(x.ins>0){ var y=Y2(x.ins); bars+='<rect x="'+(X(x.age)-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+(pt+ih-y)+'" fill="#c99a5f" opacity=".45"/>'; } });
+    var pts=[[X(startAge),Y(I.SP*0.95)]].concat(rows.map(function(x){return [X(x.age),Y(x.pv)];}));
+    var line=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');
+    var area=line+' L'+pts[pts.length-1][0].toFixed(1)+','+(pt+ih)+' L'+pts[0][0].toFixed(1)+','+(pt+ih)+' Z';
+    var lap='';
+    if(P.lapse){ var lx=X(P.lapse.age); lap='<line x1="'+lx+'" y1="'+pt+'" x2="'+lx+'" y2="'+(pt+ih)+'" stroke="#b4492f" stroke-width="2" stroke-dasharray="5,4"/><rect x="'+(lx-58)+'" y="'+(pt+2)+'" width="116" height="22" rx="11" fill="#b4492f"/><text x="'+lx+'" y="'+(pt+17)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="Inter">Lapses ~age '+P.lapse.age+'</text>'; }
+    var sv=$('pvChart');
+    sv.innerHTML=g+bars+'<path d="'+area+'" fill="#4d7a68" opacity=".12"/><path d="'+line+'" fill="none" stroke="#4d7a68" stroke-width="3"/>'+lap+xl+'<g id="hov"></g><rect x="'+pl+'" y="0" width="'+iw+'" height="'+H+'" fill="transparent"/>';
+    chartState={rows:rows,X:X,Y:Y,pl:pl,iw:iw,W:W,startAge:startAge,endAge:endAge,pt:pt,ih:ih,SA:I.SA};
+  }
+  function hover(e){
+    if(!chartState) return;
+    var sv=$('pvChart'), r=sv.getBoundingClientRect(), cx=(e.touches?e.touches[0].clientX:e.clientX), cy=(e.touches?e.touches[0].clientY:e.clientY);
+    var lx=(cx-r.left)*chartState.W/r.width, a=Math.round(chartState.startAge+(lx-chartState.pl)/chartState.iw*(chartState.endAge-chartState.startAge));
+    var row=chartState.rows.find(function(x){return x.age===a;}); if(!row){ out(); return; }
+    var x=chartState.X(a), y=chartState.Y(row.pv);
+    $('hov').innerHTML='<line x1="'+x+'" y1="'+chartState.pt+'" x2="'+x+'" y2="'+(chartState.pt+chartState.ih)+'" stroke="#1c2b3a" stroke-dasharray="2,3" opacity=".5"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#4d7a68" stroke="#fff" stroke-width="1.5"/>';
+    var tt=$('tt');
+    tt.innerHTML='<b>Age '+a+'</b> &middot; policy year '+row.year+'<br>Policy value: '+money(row.pv)+(row.year<=5?' (surrender '+money(row.sv)+')':'')+'<br>Insurance charge this year: '+money(row.ins)+'<br>Death benefit: '+(row.db?money(row.db):'none, lapsed');
+    tt.classList.add('on');
+    var box=$('pvBox').getBoundingClientRect(), left=cx-box.left+14; if(left+230>box.width) left=cx-box.left-240;
+    tt.style.left=left+'px'; tt.style.top=(cy-box.top-10)+'px';
+  }
+  function out(){ $('tt').classList.remove('on'); var h=$('hov'); if(h) h.innerHTML=''; }
+  $('pvChart').addEventListener('mousemove',hover); $('pvChart').addEventListener('mouseleave',out);
+  $('pvChart').addEventListener('touchstart',hover,{passive:true}); $('pvChart').addEventListener('touchmove',hover,{passive:true}); $('pvChart').addEventListener('touchend',out);
+  ['iName','iAge','iSA','iSP','iR','iTPD'].forEach(function(id){ $(id).addEventListener('input',render); $(id).addEventListener('change',render); });
+  $('iTarget').addEventListener('change',solve);
+  // ================= Excel export: a live-formula workbook, generated in the browser =================
+  // Every number the client sees in the workbook is a formula over the Inputs and Rates sheets,
+  // so they can audit or change it themselves. Built as a plain .xlsx (zip of XML), no libraries.
+  var XL = (function(){
+    var CRC=(function(){ var t=[],c; for(var n=0;n<256;n++){ c=n; for(var k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+    function crc32(b){ var c=0xFFFFFFFF; for(var i=0;i<b.length;i++) c=CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+    function u8(s){ return new TextEncoder().encode(s); }
+    function zip(files){ // stored (no compression) zip
+      var parts=[], cd=[], off=0;
+      files.forEach(function(f){
+        var nm=u8(f.name), d=f.data, crc=crc32(d), h=new DataView(new ArrayBuffer(30));
+        h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+        h.setUint32(14,crc,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,nm.length,true);
+        parts.push(new Uint8Array(h.buffer),nm,d);
+        var c=new DataView(new ArrayBuffer(46));
+        c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true);
+        c.setUint32(16,crc,true); c.setUint32(20,d.length,true); c.setUint32(24,d.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+        cd.push(new Uint8Array(c.buffer),nm);
+        off+=30+nm.length+d.length;
+      });
+      var cdLen=cd.reduce(function(s,p){return s+p.length;},0), e=new DataView(new ArrayBuffer(22));
+      e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cdLen,true); e.setUint32(16,off,true);
+      var all=parts.concat(cd,[new Uint8Array(e.buffer)]), len=all.reduce(function(s,p){return s+p.length;},0), out=new Uint8Array(len), p=0;
+      all.forEach(function(a){ out.set(a,p); p+=a.length; });
+      return out;
+    }
+    function x(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function cell(ref, c){
+      var s=c.s!=null?' s="'+c.s+'"':'';
+      if(c.f!=null) return '<c r="'+ref+'"'+s+'><f>'+x(c.f)+'</f></c>';
+      if(typeof c.v==='number') return '<c r="'+ref+'"'+s+'><v>'+c.v+'</v></c>';
+      if(c.v==null||c.v==='') return '<c r="'+ref+'"'+s+'/>';
+      return '<c r="'+ref+'"'+s+' t="inlineStr"><is><t xml:space="preserve">'+x(c.v)+'</t></is></c>';
+    }
+    function sheetXml(sh){
+      var rows=Object.keys(sh.rows).map(Number).sort(function(a,b){return a-b;});
+      var view='<sheetViews><sheetView workbookViewId="0"'+(sh.grid===false?' showGridLines="0"':'')+'>'+(sh.freeze?'<pane ySplit="'+sh.freeze+'" topLeftCell="A'+(sh.freeze+1)+'" activePane="bottomLeft" state="frozen"/>':'')+'</sheetView></sheetViews>';
+      var cols=sh.cols?'<cols>'+sh.cols.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';}).join('')+'</cols>':'';
+      var data=rows.map(function(r){ return '<row r="'+r+'">'+sh.rows[r].map(function(c){ return cell(c[0]+r,c[1]); }).join('')+'</row>'; }).join('');
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+view+cols+'<sheetData>'+data+'</sheetData></worksheet>';
+    }
+    // styles: 0 normal, 1 bold, 2 input money, 3 input pct, 4 input number, 5 money, 6 rate 3dp, 7 pct,
+    // 8 header, 9 title, 10 wrap text, 11 input text, 12 tiny rate, 13 fixed AIA value (blue), 14 fixed AIA pct (blue), 15 bold money
+    var STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+      '<numFmts count="4"><numFmt numFmtId="164" formatCode="#,##0;(#,##0);-"/><numFmt numFmtId="165" formatCode="0.000"/><numFmt numFmtId="166" formatCode="0.00%"/><numFmt numFmtId="167" formatCode="0.00000000"/></numFmts>'+
+      '<fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><sz val="10"/><color rgb="FF0000FF"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts>'+
+      '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1C2B3A"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+      '<cellXfs count="16">'+
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+        '<xf numFmtId="164" fontId="2" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+        '<xf numFmtId="166" fontId="2" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+        '<xf numFmtId="1" fontId="2" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+        '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+        '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+        '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+        '<xf numFmtId="0" fontId="4" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'+
+        '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+
+        '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+
+        '<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+        '<xf numFmtId="165" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+        '<xf numFmtId="166" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+        '<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'+
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+    function build(I){
+      var YEARS=104, MONTHS=YEARS*12, MLAST=MONTHS+1, YLAST=YEARS+1;
+      var T=function(v){return {v:v};}, B=function(v){return {v:v,s:1};}, H=function(v){return {v:v,s:8};}, F=function(f,s){return {f:f,s:s};};
+      // ---------- ReadMe ----------
+      var rm={name:'ReadMe', cols:[110], grid:false, rows:{}}, r=1;
+      function line(v,s){ rm.rows[r++]=[['A',{v:v,s:s}]]; }
+      line('AIA Platinum Wealth Elite 2.0: how the policy value is calculated',9); r++;
+      line('Prepared for: '+(I.name||'Client')+'   |   Prepared by your adviser on '+new Date().toISOString().slice(0,10),0); r++;
+      line('Every number in this workbook is a live formula. Change the yellow cells on the Inputs sheet and everything recalculates.',1); r++;
+      line('How one month works (sheet Monthly, one row per month):',1);
+      [ '1. Month 1 starts with the single premium less the 5% premium charge (Inputs).',
+        '2. Administration charge: insured amount x admin rate (set by entry age) / 12, in policy years 1 to 4 only.',
+        '3. Sum at risk = insured amount minus the policy value at the start of the month (never below zero).',
+        '4. Insurance charge = (basic rate + TPD rider rate, per S$1,000, for the age that policy year) / 1,000 / 12 x sum at risk. Waived in the first 3 policy years (Free Legacy Cover).',
+        '5. Charges are deducted at the start of the month. If nothing is left, the policy lapses and stays at zero.',
+        '6. What remains grows for one month at (1 + fund return - fund management charge) ^ (1/12).',
+        '7. Sheet Yearly reads the value at the end of each policy year, adds up the charges, and shows surrender value and death benefit (higher of insured amount or policy value).'
+      ].forEach(function(t){ line(t,10); }); r++;
+      line('Sources',1);
+      [ 'Charges: AIA Platinum Wealth Elite 2.0 Product Summary, ver 2.0 (072025), sections 4.4, 6.1, 6.3, 6.5 and 6.6.',
+        'Basic plan insurance risk charge rates: AIA Policy Illustration, Summary of Charges section 6, standard life, male non-smoker (ages 27 to 121). Ages under 27 use the age 27 rate.',
+        'TPD rider rates: Product Summary, Appendix A, male non-smoker (ages 0 to 69). The rider ends at age 70.',
+        'Fund management charge 1% p.a. (AIA Adventurous Index Fund). The fund return entered is before this charge, the same basis as AIA illustrations at 0%, 4% and 8%.',
+        'Cross-check: for S$500,000 cover, age 27, S$18,928 single premium, this method reproduces the AIA Policy Illustration policy values to within S$1 at 0% and 4% p.a.'
+      ].forEach(function(t){ line(t,10); }); r++;
+      line('Important',1);
+      line('This workbook is an illustration only and is not an AIA Policy Illustration or contract. Fund returns, insurance charge rates and fees are not guaranteed and AIA may revise charges with notice. Excludes Vitality Fund Boost, withdrawals and top-ups. Refer to your Policy Illustration and Product Summary for actual values.',10);
+
+      // ---------- Inputs ----------
+      var inp={name:'Inputs', cols:[44,20,72], rows:{}};
+      inp.rows[1]=[['A',{v:'Inputs and results',s:9}]];
+      inp.rows[2]=[['A',T('Yellow cells are inputs you can change. Blue figures without fill are AIA\'s published charges.')]];
+      inp.rows[3]=[['A',H('Input')],['B',H('Value')],['C',H('Notes')]];
+      inp.rows[4]=[['A',T('Client name')],['B',{v:I.name||'',s:11}],['C',T('Label only')]];
+      inp.rows[5]=[['A',T('Age (age last birthday)')],['B',{v:I.age,s:4}],['C',T('Entry age 18 to 65. Sets the admin charge rate and the starting insurance rate.')]];
+      inp.rows[6]=[['A',T('Insured amount (S$)')],['B',{v:I.SA,s:2}],['C',T('Death / TPD cover')]];
+      inp.rows[7]=[['A',T('Single premium (S$)')],['B',{v:I.SP,s:2}],['C',T('From the AIA quotation')]];
+      inp.rows[8]=[['A',T('Fund return p.a., before fund fee')],['B',{v:I.r,s:3}],['C',T('Not guaranteed. AIA illustrates 0%, 4% and 8%.')]];
+      inp.rows[9]=[['A',T('Fund management charge p.a.')],['B',{v:0.01,s:14}],['C',T('Source: AIA Policy Illustration, Annual Management Charge 1.00% p.a.')]];
+      inp.rows[10]=[['A',T('Include TPD rider (1 = yes, 0 = no)')],['B',{v:I.tpd?1:0,s:4}],['C',T('TPD rider charge applies up to age 69')]];
+      inp.rows[11]=[['A',T('Premium charge on single premium')],['B',{v:0.05,s:14}],['C',T('Source: Product Summary 6.1')]];
+      inp.rows[12]=[['A',T('Insurance charge waived for first (years)')],['B',{v:3,s:13}],['C',T('Free Legacy Cover, Product Summary 4.4')]];
+      inp.rows[13]=[['A',T('Admin charge rate p.a. (by entry age)')],['B',F('LOOKUP(B5,Rates!E3:E11,Rates!G3:G11)',7)],['C',T('Product Summary 6.5, looked up from the Rates sheet')]];
+      inp.rows[15]=[['A',H('Results')],['B',H('Value')],['C',H('How it is worked out')]];
+      inp.rows[16]=[['A',B('Cover lasts until')],['B',F('IFERROR("Lapses around age "&INDEX(Yearly!B2:B'+YLAST+',MATCH(0,Yearly!C2:C'+YLAST+',0)),"Lasts to age 122")',1)],['C',T('First policy year whose end value is zero, from the Yearly sheet')]];
+      [55,65,75,85].forEach(function(a,k){
+        inp.rows[17+k]=[['A',T('Policy value at age '+a+' (S$)')],['B',F('IFERROR(INDEX(Yearly!C2:C'+YLAST+',MATCH('+a+',Yearly!B2:B'+YLAST+',0)),"n/a")',5)],['C',T('Yearly sheet, end of the policy year when the client reaches '+a)]];
+      });
+      inp.rows[21]=[['A',T('Total insurance charges paid (S$)')],['B',F('SUM(Yearly!E2:E'+YLAST+')',5)],['C',T('Sum of the monthly insurance charges')]];
+      inp.rows[22]=[['A',T('Total admin charges paid (S$)')],['B',F('SUM(Yearly!F2:F'+YLAST+')',5)],['C',T('Policy years 1 to 4')]];
+      inp.rows[23]=[['A',T('Premium charge (S$)')],['B',F('B7*B11',5)],['C',T('Deducted once, at the start')]];
+
+      // ---------- Rates ----------
+      var rt={name:'Rates', cols:[8,20,20,3,12,12,14,3,12,16], rows:{}};
+      rt.rows[1]=[['A',{v:'AIA charge rates',s:9}]];
+      rt.rows[2]=[['A',H('Age')],['B',H('Basic plan rate per S$1,000 p.a.')],['C',H('TPD rider rate per S$1,000 p.a.')],['E',H('Entry age from')],['F',H('Entry age to')],['G',H('Admin rate p.a.')],['I',H('Policy year')],['J',H('Surrender charge')]];
+      for(var a=0;a<=121;a++){ rt.rows[a+3]=[['A',{v:a}],['B',{v:ircRate(a),s:13}],['C',{v:a<70?tpdRate(a):0,s:13}]]; }
+      var adm=[[0,20,.0016],[21,25,.0018],[26,30,.0024],[31,35,.0032],[36,40,.004],[41,45,.0053],[46,50,.0066],[51,60,.0092],[61,65,.0104]];
+      adm.forEach(function(q,k){ rt.rows[k+3].push(['E',{v:q[0]}],['F',{v:q[1]}],['G',{v:q[2],s:14}]); });
+      SURR.forEach(function(q,k){ rt.rows[k+3].push(['I',{v:k+1}],['J',{v:q,s:14}]); });
+      rt.rows[8].push(['I',T('6+')],['J',{v:0,s:14}]);
+      rt.rows[14].push(['E',T('Sources: basic rates, AIA Policy Illustration (standard life, male non-smoker), ages 27-121; ages 0-26 shown at the age 27 rate.')]);
+      rt.rows[15].push(['E',T('TPD rates: Product Summary Appendix A, male non-smoker. Admin: Product Summary 6.5. Surrender (single premium units): 6.3.')]);
+
+      // ---------- Monthly ----------
+      var mo={name:'Monthly', cols:[8,8,8,16,12,14,16,14,14,16,12,16], freeze:1, rows:{}};
+      mo.rows[1]=[['A',H('Month')],['B',H('Policy year')],['C',H('Age this year')],['D',H('Policy value at start (S$)')],['E',H('In force at start (1/0)')],['F',H('Admin charge (S$)')],['G',H('Insurance rate per S$ per month')],['H',H('Sum at risk (S$)')],['I',H('Insurance charge (S$)')],['J',H('Value after charges (S$)')],['K',H('In force at end (1/0)')],['L',H('Policy value at end (S$)')]];
+      for(var n=1;n<=MONTHS;n++){
+        var R=n+1, P=n;
+        mo.rows[R]=[
+          ['A',{v:n}],
+          ['B',F('INT((A'+R+'-1)/12)+1')],
+          ['C',F('Inputs!$B$5+B'+R+'-1')],
+          ['D',F(n===1?'Inputs!$B$7*(1-Inputs!$B$11)':'L'+P,5)],
+          ['E',F(n===1?'1':'K'+P)],
+          ['F',F('IF(AND(E'+R+'=1,B'+R+'<=4),Inputs!$B$6*Inputs!$B$13/12,0)',5)],
+          ['G',F('IF(C'+R+'>121,0,(INDEX(Rates!$B$3:$B$124,C'+R+'+1)+Inputs!$B$10*INDEX(Rates!$C$3:$C$124,C'+R+'+1))/1000/12)',12)],
+          ['H',F('MAX(0,Inputs!$B$6-D'+R+')',5)],
+          ['I',F('IF(AND(E'+R+'=1,B'+R+'>Inputs!$B$12),G'+R+'*H'+R+',0)',5)],
+          ['J',F('D'+R+'-F'+R+'-I'+R,5)],
+          ['K',F('IF(AND(E'+R+'=1,J'+R+'>0),1,0)')],
+          ['L',F('IF(K'+R+'=1,J'+R+'*(1+Inputs!$B$8-Inputs!$B$9)^(1/12),0)',5)]
+        ];
+      }
+
+      // ---------- Yearly ----------
+      var yr={name:'Yearly', cols:[9,9,18,18,18,16,18,11], freeze:1, rows:{}};
+      yr.rows[1]=[['A',H('Policy year')],['B',H('Age at end')],['C',H('Policy value at end (S$)')],['D',H('Surrender value (S$)')],['E',H('Insurance charges this year (S$)')],['F',H('Admin charges this year (S$)')],['G',H('Death benefit (S$)')],['H',H('Status')]];
+      for(var y=1;y<=YEARS;y++){
+        var R2=y+1;
+        yr.rows[R2]=[
+          ['A',{v:y}],
+          ['B',F('Inputs!$B$5+A'+R2)],
+          ['C',F('IF(B'+R2+'>122,"",INDEX(Monthly!$L$2:$L$'+MLAST+',12*A'+R2+'))',5)],
+          ['D',F('IF(C'+R2+'="","",C'+R2+'*(1-IF(A'+R2+'<=5,INDEX(Rates!$J$3:$J$7,A'+R2+'),0)))',5)],
+          ['E',F('IF(C'+R2+'="","",SUMIF(Monthly!$B$2:$B$'+MLAST+',A'+R2+',Monthly!$I$2:$I$'+MLAST+'))',5)],
+          ['F',F('IF(C'+R2+'="","",SUMIF(Monthly!$B$2:$B$'+MLAST+',A'+R2+',Monthly!$F$2:$F$'+MLAST+'))',5)],
+          ['G',F('IF(C'+R2+'="","",IF(C'+R2+'>0,MAX(Inputs!$B$6,C'+R2+'),0))',5)],
+          ['H',F('IF(C'+R2+'="","",IF(C'+R2+'>0,"In force","Lapsed"))')]
+        ];
+      }
+
+      var sheets=[rm,inp,yr,mo,rt];
+      var files=[];
+      files.push({name:'[Content_Types].xml',data:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join('')+'</Types>')});
+      files.push({name:'_rels/.rels',data:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')});
+      files.push({name:'xl/workbook.xml',data:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="1"/></bookViews><sheets>'+sheets.map(function(s,i){return '<sheet name="'+s.name+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>')});
+      files.push({name:'xl/_rels/workbook.xml.rels',data:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')});
+      files.push({name:'xl/styles.xml',data:u8(STYLES)});
+      sheets.forEach(function(s,i){ files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:u8(sheetXml(s))}); });
+      return zip(files);
+    }
+    return {build:build};
+  })();
+  window.PWE.buildXlsx=function(I){ return XL.build(I); };
+  function downloadXlsx(){
+    var I=inputs(), bytes=XL.build(I);
+    var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='Platinum Wealth Elite 2.0 calculation'+(I.name?' - '+I.name.replace(/[\\\/:*?"<>|]/g,''):'')+'.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  }
+  $('xlsxBtn').addEventListener('click',downloadXlsx);
+
+  render();
+})();
+</script>
+</body>
+</html>
+</template>
+
+<template id="tpl-pwe-notes"><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIA Platinum Wealth Elite 2.0: Advisor Notes</title>
+<style>
+  :root{--navy:#1c2b3a;--bronze:#a3763f;--red:#b4492f;--teal:#4d7a68;--cream:#faf7f2;--line:#e4ddd2;--muted:#6b6f76}
+  body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:var(--cream);color:#232323;line-height:1.6}
+  .wrap{max-width:920px;margin:0 auto;padding:40px 28px 60px}
+  .lock{background:#f6e4dd;color:var(--red);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:22px}
+  h1{font-family:Georgia,serif;color:var(--navy);font-size:32px;margin:0 0 6px}
+  h2{font-family:Georgia,serif;color:var(--navy);font-size:21px;margin:30px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 10px}
+  ul{padding-left:20px;margin:6px 0} li{margin:5px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  th{background:#f2ece2;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)}
+  .q{font-weight:700;color:var(--navy);margin-top:14px}
+  .a{margin:4px 0 0}
+  .cite{font-size:12px;color:var(--muted)}
+  .box{background:#fff;border:1px solid var(--line);border-left:4px solid var(--bronze);border-radius:10px;padding:12px 16px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lock">Advisor notes. Internal reference only, do not screen-share with the client.</div>
+  <h1>AIA Platinum Wealth Elite 2.0</h1>
+  <p class="sub">Single premium whole life ILP. Large insured amount for a small premium, sustained only by fund performance.</p>
+
+  <h2>1. What the plan really is</h2>
+  <ul>
+    <li>Death / TI benefit = higher of Current Insured Amount or policy value, to the anniversary after age 122. <span class="cite">PS 4.1</span></li>
+    <li>The premium is small relative to cover (sample case: S$18,928 for S$500,000). The gap is paid for monthly by the Insurance Risk Charge (IRC) out of the policy value.</li>
+    <li>IRC = annual rate / 12 x (Current Insured Amount minus policy value). No charge in a month where the policy value is at or above the insured amount. <span class="cite">PS 6.6</span></li>
+    <li>Free Legacy Cover waives the IRC on the first layer for 3 policy years. <span class="cite">PS 4.4</span></li>
+    <li>Single premium: 5% premium charge, admin charge on the insured amount for years 1 to 4 by entry age, surrender charge 18 / 15 / 12 / 8 / 4% in years 1 to 5. <span class="cite">PS 6.1, 6.3, 6.5</span></li>
+    <li>The No Lapse Privilege (15 years) needs regular premiums paid when due, so do not lean on it for a single premium case. <span class="cite">PS 8.2</span></li>
+  </ul>
+
+  <h2>2. The number that matters: lapse age</h2>
+  <div class="box">Sample case: male non-smoker, age 27, S$500,000, S$18,928 single premium, with TPD rider. Returns before the 1% fund fee.</div>
+  <table>
+    <tr><th>Fund return p.a.</th><th>Policy lapses</th><th>Policy value at 65</th></tr>
+    <tr><td>0%</td><td>around age 55 (AIA illustration agrees)</td><td>0</td></tr>
+    <tr><td>4%</td><td>around age 66 (AIA illustration agrees)</td><td>S$2,656</td></tr>
+    <tr><td>6%</td><td>around age 78</td><td>S$39,351</td></tr>
+    <tr><td>7.5%</td><td>around age 91</td><td>S$94,410</td></tr>
+    <tr><td>8%</td><td>lasts to 122</td><td>S$121,065</td></tr>
+  </table>
+  <ul>
+    <li>The quote only lasts for life at about 8% p.a. gross, every year. At 4%, cover to 100 needs about S$95,000 single premium, roughly five times the quote.</li>
+    <li>Lead with this, do not hide it. The cautious client will find it in the illustration anyway, and naming it first is what builds trust.</li>
+    <li>Position the plan as cheap, large cover with a review and top-up plan, not as set-and-forget lifetime cover.</li>
+  </ul>
+
+  <h2>3. Using the calculator in the meeting</h2>
+  <ul>
+    <li>Key in the single premium from the AIA quotation. The calculator does not price the premium.</li>
+    <li>Return is before the 1% fund management charge, the same basis as AIA's 0% / 4% / 8% illustration.</li>
+    <li>Show the scenario table (0%, 4%, 6%, 8%) and the premium-needed box for a target age the client cares about (85, 90 or 100).</li>
+    <li>For calculative clients, press <b>Download the calculation (Excel)</b>. Every figure is a live monthly formula with AIA's rates and sources; they can change the yellow cells themselves. It reproduces the AIA illustration to the dollar for the sample case.</li>
+    <li>Limits: insurance rates are male non-smoker only; ages under 27 use the age-27 rate; single premium only; no Vitality Fund Boost, top-ups or withdrawals.</li>
+  </ul>
+
+  <h2>4. Objections and responses</h2>
+  <div class="q">"So the policy can just disappear?"</div>
+  <p class="a">Yes, if the policy value runs out the policy ends. That is why we look at the lapse age at several returns, review the policy value every year, and top up early if it falls behind. A top-up has only a 3% charge and directly shrinks the amount you pay insurance on.</p>
+  <div class="q">"Your calculator could be rigged."</div>
+  <p class="a">Open the spreadsheet. Every month's charge is a formula using AIA's published rates, with the source of each rate. Compare it with the AIA Policy Illustration you sign: the numbers match.</p>
+  <div class="q">"Why not just buy term and invest the rest?"</div>
+  <p class="a">A fair comparison. Term is cheaper for a fixed period but ends; this keeps cover open past 65 and 75 if the fund performs, with flexibility to top up, change insured or reduce cover later. Show both and let the client choose.</p>
+  <div class="q">"What if markets crash early on?"</div>
+  <p class="a">Early losses hurt most because the gap widens while the client is still young enough for low rates; recovery matters. Run the 0% scenario to show the downside honestly.</p>
+
+  <h2>5. Compliance language</h2>
+  <ul>
+    <li>Policy value and fund returns are not guaranteed; the policy may lapse if the policy value is insufficient. <span class="cite">PS 3, 10</span></li>
+    <li>IRC rates and fees are not guaranteed; AIA can revise them with at least 1 month's notice. <span class="cite">PS 11</span></li>
+    <li>The calculator and spreadsheet are illustrations, not the Policy Illustration. Always sign off on the official AIA Policy Illustration and Product Summary.</li>
+  </ul>
+  <p class="cite">Sources: AIA Platinum Wealth Elite 2.0 Product Summary ver 2.0 (072025); AIA Policy Illustration for a sample S$500,000 single premium case (insurance risk charge table, standard life, male non-smoker).</p>
+</div>
+</body>
+</html>
+</template>
 
 </body>
 </html>
