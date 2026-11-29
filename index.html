@@ -1388,6 +1388,7 @@ const PRESENTATIONS = [
   { id:'estate', label:'Estate Planning', clientTpl:'tpl-estate-client', notesTpl:'tpl-estate-notes' },
   { id:'introfp', label:'Introduction to Financial Planning', clientTpl:'tpl-introfp-client', notesTpl:'tpl-introfp-notes' },
   { id:'pwe', label:'AIA Platinum Wealth Elite 2.0', clientTpl:'tpl-pwe-client', notesTpl:'tpl-pwe-notes' },
+  { id:'srs', label:'SRS and Tax Planning', clientTpl:'tpl-srs-client', notesTpl:'tpl-srs-notes' },
 ];
 // effective pipeline stage: clients ride the pipeline only through an open case
 function effStage(p){ return p.stage==='onboarded' ? (p.activeCase ? p.activeCase.stage : null) : p.stage; }
@@ -14455,6 +14456,475 @@ h1{font-size:1.4rem;font-weight:800;color:#f0f6fc;margin-bottom:6px;}
     <li>The calculator and spreadsheet are illustrations, not the Policy Illustration. Always sign off on the official AIA Policy Illustration and Product Summary.</li>
   </ul>
   <p class="cite">Sources: AIA Platinum Wealth Elite 2.0 Product Summary ver 2.0 (072025); AIA Policy Illustration for a sample S$500,000 single premium case (insurance risk charge table, standard life, male non-smoker).</p>
+</div>
+</body>
+</html>
+</template>
+
+<template id="tpl-srs-client"><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paying less tax, legally: SRS and other reliefs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1c2b3a; --bronze:#a3763f; --bronze-light:#c99a5f; --teal:#4d7a68; --teal-soft:#e6f0eb;
+    --red:#b4492f; --cream:#faf7f2; --paper:#ffffff; --ink:#232323; --muted:#6b6f76; --line:#e4ddd2;
+    --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.55}
+  section{max-width:1120px;margin:0 auto;padding:68px 32px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+  h1,h2,h3{font-family:var(--serif);color:var(--navy);font-weight:600;margin:0}
+  h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:12px 0 16px}
+  h2{font-size:clamp(26px,3.2vw,38px);line-height:1.15;margin:10px 0 12px}
+  h3{font-size:20px}
+  .lede{font-size:18px;color:var(--muted);max-width:64ch;margin:0}
+  .hero{padding-top:92px}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .chip{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:190px}
+  .chip b{display:block;font-family:var(--serif);font-size:26px;color:var(--navy)}
+  .chip span{font-size:12.5px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+  .card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);background:var(--teal-soft);border-radius:20px;padding:3px 10px;margin-bottom:8px}
+  .card .amt{font-family:var(--serif);font-size:24px;color:var(--navy);margin-top:8px}
+  .card ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+  .card li{margin:3px 0}
+  .toggle{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:4px;margin-top:18px}
+  .toggle button{border:none;background:transparent;font:600 13px var(--sans);color:var(--muted);padding:8px 16px;border-radius:30px;cursor:pointer}
+  .toggle button.on{background:var(--navy);color:#fff}
+  table.tx{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px;font-size:14.5px}
+  table.tx th{background:var(--navy);color:#fff;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;text-align:right;padding:10px 14px;font-weight:600}
+  table.tx th:first-child,table.tx td:first-child{text-align:left}
+  table.tx td{padding:10px 14px;border-top:1px solid var(--line);text-align:right}
+  table.tx td.hi{font-weight:700;color:var(--navy)}
+  table.tx td.sv{color:var(--teal);font-weight:700}
+  table.tx tr:hover td{background:#fbf7f0}
+  .bands{display:flex;height:46px;border-radius:12px;overflow:hidden;margin-top:22px;border:1px solid var(--line)}
+  .bands div{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap}
+  .ticks{position:relative;height:30px;margin-top:4px}
+  .ticks span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap;top:0}
+  .ticks span:before{content:"";display:block;width:1px;height:6px;background:#cbbfae;margin:0 auto 2px}
+  .ticks span.first{transform:none}.ticks span.first:before{margin:0 0 2px}
+  .ticks span.last{transform:translateX(-100%)}.ticks span.last:before{margin:0 0 2px auto}
+  table.slab{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);margin-top:10px;font-size:14px}
+  table.slab th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:9px 14px;border-bottom:1px solid var(--line);font-weight:700}
+  table.slab th:first-child,table.slab td:first-child{text-align:left}
+  table.slab td{padding:8px 14px;border-bottom:1px solid #f0ebe2;text-align:right}
+  table.slab td .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:8px}
+  table.slab td.rate{font-weight:700;color:var(--navy)}
+  table.slab tr.me td{background:#fbf1e2}
+  table.slab tr.me td:first-child{box-shadow:inset 3px 0 0 var(--bronze)}
+  .bandcap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+  .idea{background:var(--navy);color:#f4f1ea;border-radius:18px;padding:24px 28px;margin-top:22px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .idea .big{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);line-height:1.3;flex:1;min-width:280px}
+  .idea .big em{font-style:normal;color:var(--bronze-light)}
+  .idea p{margin:0;color:#c9cfd6;font-size:14px;max-width:46ch}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .steps div{padding:22px;border-right:1px solid var(--line)}
+  .steps div:last-child{border-right:none}
+  .steps > div > b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--bronze);margin-bottom:6px}
+  .steps p b{color:var(--navy);font-weight:700}
+  .steps h3{margin-bottom:6px}
+  .steps p{margin:0;color:var(--muted);font-size:14.5px}
+  /* calculator */
+  .calc{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;grid-template-columns:330px 1fr;gap:28px;margin-top:22px}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin-bottom:5px}
+  .field .row{display:flex;align-items:baseline;gap:8px}
+  .field .row span{color:var(--muted);font-size:14px}
+  .field input[type=number]{width:100%;font:600 18px var(--serif);color:var(--navy);border:none;border-bottom:2px solid var(--line);background:transparent;padding:4px 2px 6px;outline:none}
+  .field input:focus{border-bottom-color:var(--bronze)}
+  .field input[type=range]{width:100%;accent-color:var(--bronze)}
+  .rv{display:flex;justify-content:space-between;align-items:baseline}
+  .rv b{font-family:var(--serif);font-size:18px;color:var(--navy)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+  .res-top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .res{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .res .l{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .res .v{font-family:var(--serif);font-size:30px;color:var(--navy);line-height:1.2;margin-top:2px}
+  .res .s{font-size:12.5px;color:var(--muted)}
+  .res.save{background:var(--teal-soft);border-color:#bcd6c9}
+  .res.save .v{color:var(--teal)}
+  .bar2{margin-top:16px}
+  .bar2 .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:8px 0 4px}
+  .bar2 .track{height:16px;background:#f1ece3;border-radius:8px;overflow:hidden}
+  .bar2 .fill{height:100%;border-radius:8px;transition:width .35s ease}
+  table.brk{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+  table.brk td{padding:7px 4px;border-bottom:1px solid var(--line)}
+  table.brk td:last-child{text-align:right;font-weight:600;color:var(--teal)}
+  table.brk tr.tot td{border-bottom:none;border-top:2px solid var(--navy);font-weight:700;color:var(--navy)}
+  .warn{background:#fbf1ec;border:1px solid #efd2c7;border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--red);margin-top:10px}
+  .wd{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .lock{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .lock div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
+  .lock b{font-family:var(--serif);font-size:26px;color:var(--navy);display:block}
+  .lock span{font-size:12.5px;color:var(--muted)}
+  .lock div.now{border-color:var(--bronze);box-shadow:0 0 0 2px rgba(163,118,63,.15)}
+  .fit{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+  .fit .card h3{display:flex;align-items:center;gap:10px}
+  .fit .yes h3{color:var(--teal)} .fit .no h3{color:var(--red)}
+  .tip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.22);color:inherit;font:700 10px var(--sans);margin-left:5px;cursor:help;vertical-align:1px;text-transform:none;letter-spacing:0}
+  .res .tip{background:#e9e2d6;color:var(--navy)}
+  #tipBox{position:fixed;z-index:50;max-width:300px;background:var(--navy);color:#f4f1ea;font-size:13px;line-height:1.5;padding:11px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.22);pointer-events:none;opacity:0;transition:opacity .12s;text-transform:none;letter-spacing:0;font-weight:400}
+  #tipBox.on{opacity:1}
+  #tipBox b{color:var(--bronze-light)}
+  .fine{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:26px}
+  @media(max-width:900px){.calc,.grid2,.grid3,.grid4,.steps,.wd,.fit,.res-top,.lock{grid-template-columns:1fr}.steps div{border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="kicker">Tax planning &middot; Year of Assessment 2027</div>
+  <h1>Are you paying more tax<br>than you need to?</h1>
+  <p class="lede">Singapore&rsquo;s tax system rewards people who plan. The same income can attract very different tax bills depending on the reliefs you use. Let&rsquo;s look at what you pay today, the legal ways to pay less, and where the Supplementary Retirement Scheme (SRS) fits in.</p>
+  <div class="chips">
+    <div class="chip"><b>0% to 24%</b><span>Progressive tax rates for residents</span></div>
+    <div class="chip"><b>S$80,000</b><span>Cap on total personal reliefs a year</span></div>
+    <div class="chip"><b>31 Dec</b><span>Deadline for this year&rsquo;s SRS and CPF top-ups</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Step 1 &middot; What you pay today</div>
+  <h2>How much tax at each income level</h2>
+  <p class="lede">Tax is charged in slices. The first S$20,000 is tax free, and each slice above that is taxed at a higher rate. The rate on your <b>last</b> slice is your marginal rate, and that is the number that matters for planning.</p>
+  <div class="bands" id="bands"></div>
+  <div class="ticks" id="ticks"></div>
+  <table class="slab" id="slabTable"></table>
+  <p class="note" style="margin-top:8px">Chargeable income is your income after reliefs. The highlighted row is the slice your calculator client&rsquo;s last dollar falls into.</p>
+  <div class="toggle" id="resToggle1"><button data-r="local" class="on">Citizen / PR</button><button data-r="foreign">Foreigner (tax resident)</button></div>
+  <table class="tx" id="taxTable"></table>
+  <p class="note" style="margin-top:10px"><b>Effective rate</b> is what you pay on average. <b>Marginal rate</b> is what you pay on your last dollar, and what you save on every dollar of relief.</p>
+  <p class="note" id="tableNote" style="margin-top:4px"></p>
+  <div class="idea">
+    <div class="big">Every S$1 of relief saves you your <em>marginal rate</em>. At 11.5%, S$10,000 of relief puts <em>S$1,150</em> back in your pocket.</div>
+    <p>That is why reliefs are worth more the more you earn. The next question is which reliefs you can actually use.</p>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Step 2 &middot; The legal ways to pay less</div>
+  <h2>Reliefs most people under-use</h2>
+  <p class="lede">Before SRS, check these. Some are automatic; CPF top-ups move money you were going to set aside anyway.</p>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card"><span class="tag">Citizens &amp; PRs</span><h3>CPF cash top-up</h3>
+      <div class="amt">Up to S$16,000 relief</div>
+      <ul><li>Up to S$8,000 for topping up your own Special, Retirement or MediSave account.</li>
+      <li>Up to S$8,000 more for topping up parents, grandparents, parents-in-law, or a spouse or sibling earning S$8,000 or less.</li>
+      <li>Earns CPF interest, but the money stays in CPF for retirement.</li></ul></div>
+    <div class="card"><span class="tag">Automatic or easy to miss</span><h3>Life-stage reliefs</h3>
+      <ul><li><b>Earned Income Relief</b>, given automatically (S$1,000 below age 55, more after).</li>
+      <li><b>NSman Relief</b> for NSmen, wives and parents of NSmen.</li>
+      <li><b>CPF relief</b> on your own CPF contributions, applied automatically.</li>
+      <li>All personal reliefs together are capped at <b>S$80,000</b> a year.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Step 3 &middot; The SRS solution</div>
+  <h2>SRS: pay less tax now, and very little later</h2>
+  <p class="lede">The Supplementary Retirement Scheme is a voluntary account for retirement savings. Every dollar you put in by 31 December is deducted from your income for that year.</p>
+  <div class="steps">
+    <div><b>1 &middot; Put in</b><h3>Tax relief today</h3><p>Contribute up to <b>S$15,300</b> a year (Citizens &amp; PRs) or <b>S$35,700</b> (foreigners). You save tax at your marginal rate.</p></div>
+    <div><b>2 &middot; Grow</b><h3>No tax on gains</h3><p>Invest the SRS money in funds, shares, bonds or insurance plans. Gains and dividends inside SRS are not taxed. Left idle, SRS cash earns almost nothing.</p></div>
+    <div><b>3 &middot; Take out</b><h3>Only half is taxed</h3><p>From your retirement age, only <b>50%</b> of each withdrawal is taxable, and you can spread withdrawals over 10 years.</p></div>
+  </div>
+</section>
+
+<section id="calculator">
+  <div class="kicker">Your numbers</div>
+  <h2>See your own tax bill shrink</h2>
+  <p class="lede">Enter the annual income and choose how much to put into SRS and CPF top-ups. The savings update instantly.</p>
+  <div class="calc">
+    <div>
+      <div class="toggle" id="resToggle2" style="margin:0 0 16px"><button data-r="local" class="on">Citizen / PR</button><button data-r="foreign">Foreigner</button></div>
+      <div class="field"><label>Annual employment income</label><div class="row"><span>S$</span><input type="number" id="cInc" value="120000" step="5000" min="0"></div>
+        <div class="note" id="incNote"></div></div>
+      <div class="field"><div class="rv"><label style="margin:0">SRS contribution</label><b id="vSrs"></b></div><input type="range" id="cSrs" min="0" max="15300" step="100" value="15300"><div class="note" id="srsNote">Cap S$15,300</div></div>
+      <div class="field" id="fCpf"><div class="rv"><label style="margin:0">CPF cash top-up, own account</label><b id="vCpf"></b></div><input type="range" id="cCpf" min="0" max="8000" step="100" value="0"></div>
+      <div class="field" id="fCpfF"><div class="rv"><label style="margin:0">CPF cash top-up, family</label><b id="vCpfF"></b></div><input type="range" id="cCpfF" min="0" max="8000" step="100" value="0"></div>
+      <div class="field"><label>Other reliefs you already claim (S$)</label><div class="row"><span>S$</span><input type="number" id="cOther" value="0" step="500" min="0"></div><div class="note">Any other personal reliefs on the client&rsquo;s tax bill, e.g. NSman Relief.</div></div>
+    </div>
+    <div>
+      <div class="res-top">
+        <div class="res"><div class="l">Tax without planning<span class="tip" data-tip="both">i</span></div><div class="v" id="rBefore"></div><div class="s" id="rBeforeS"></div></div>
+        <div class="res"><div class="l">Tax with these reliefs</div><div class="v" id="rAfter"></div><div class="s" id="rAfterS"></div></div>
+        <div class="res save"><div class="l">You save this year</div><div class="v" id="rSave"></div><div class="s" id="rSaveS"></div></div>
+      </div>
+      <div class="bar2">
+        <div class="lab"><span>Tax without planning</span><span id="b1l"></span></div><div class="track"><div class="fill" id="b1" style="background:#b8a58a"></div></div>
+        <div class="lab"><span>Tax with these reliefs</span><span id="b2l"></span></div><div class="track"><div class="fill" id="b2" style="background:var(--teal)"></div></div>
+      </div>
+      <table class="brk" id="brk"></table>
+      <div id="capWarn"></div>
+      <p class="note" style="margin-top:12px" id="calcNote"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">The other side of SRS</div>
+  <h2>What happens when you take the money out</h2>
+  <div class="wd">
+    <div class="card">
+      <h3>Withdraw in retirement: 50% taxable</h3>
+      <p>Spread withdrawals over up to 10 years. Only half of each withdrawal is added to your income. If you have little other income in retirement, the first S$20,000 of taxable income is tax free, so withdrawing up to <b>S$40,000 a year</b> can mean <b>zero tax</b>.</p>
+      <div class="field" style="margin-top:14px"><label>SRS balance at retirement</label><div class="row"><span>S$</span><input type="number" id="wBal" value="400000" step="10000" min="0"></div></div>
+      <table class="brk" id="wTable"></table>
+      <p class="note">Assumes no other taxable income in retirement and no growth during the withdrawal years.</p>
+    </div>
+    <div class="card">
+      <h3>The rules to know upfront</h3>
+      <ul>
+        <li><b>Locked until retirement age.</b> Your withdrawal age is fixed by the statutory retirement age when you make your <b>first</b> SRS contribution.</li>
+        <li><b>Early withdrawal is expensive.</b> Before that age, 100% of the withdrawal is taxable plus a 5% penalty (exceptions include death, medical grounds and, for foreigners, after 10 years).</li>
+        <li><b>Idle cash earns very little.</b> The tax saved is only half the benefit; the money should be invested to grow.</li>
+        <li><b>Contribute by 31 December</b> to claim relief for that year.</li>
+      </ul>
+      <div class="lock">
+        <div><b>62</b><span>First contribution before 1 Jul 2022</span></div>
+        <div><b>63</b><span>1 Jul 2022 to 30 Jun 2026</span></div>
+        <div class="now"><b>64</b><span>From 1 Jul 2026 (today)</span></div>
+      </div>
+      <p class="note" style="margin-top:8px">Opening an account and contributing even S$1 now locks in 64 before the retirement age rises further.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Is SRS right for you?</div>
+  <h2>A quick check</h2>
+  <div class="fit">
+    <div class="card yes"><h3>&#10003; Usually worth it if</h3><ul>
+      <li>Your marginal rate is 7% or more (chargeable income above about S$40,000).</li>
+      <li>You have savings you won&rsquo;t need until your 60s.</li>
+      <li>You will invest the SRS money, not leave it as cash.</li>
+      <li>You expect lower income in retirement than today.</li></ul></div>
+    <div class="card no"><h3>&#10005; Think twice if</h3><ul>
+      <li>Your marginal rate is low (2% or 3.5%), so the relief is small.</li>
+      <li>You may need the money before retirement age.</li>
+      <li>You don&rsquo;t yet have an emergency fund or adequate insurance.</li>
+      <li>You expect large taxable income in retirement.</li></ul></div>
+  </div>
+  <div class="idea" style="margin-top:22px">
+    <div class="big">Next: <em>what to put inside your SRS</em> so the money works as hard as the tax saving.</div>
+    <p>Let&rsquo;s look at your numbers together and choose an approach that fits your timeline and risk comfort.</p>
+  </div>
+  <p class="fine">For general information only, not tax advice. Based on resident tax rates from YA 2024 onwards (unchanged for YA 2027), the S$80,000 personal relief cap, SRS contribution caps of S$15,300 (Citizens and PRs) and S$35,700 (foreigners), and CPF Cash Top-up Relief of up to S$8,000 each for self and family. The calculator assumes a tax-resident employee under 55 with no bonus: CPF relief at the 20% employee rate on wages up to the S$8,000 monthly Ordinary Wage ceiling, and Earned Income Relief of S$1,000. Foreigners are assumed tax resident, with no CPF. Actual tax depends on your full circumstances; refer to IRAS for current rules. Figures correct as at November 2026.</p>
+</section>
+
+<div id="tipBox"></div>
+<script>
+(function(){
+  // hover (or tap) explanations for the rate terms
+  var TIPS={
+    eff:'<b>Effective rate</b> = total tax &divide; annual income. It is the <b>average</b> tax on all your pay. It looks small because the first S$20,000 is tax free and the next slices are taxed lightly.',
+    marg:'<b>Marginal rate</b> = the tax rate on your <b>last</b> dollar of income. Every extra dollar you earn is taxed at this rate, and every dollar of relief saves you this much. This is the number that decides how much SRS saves.',
+    both:'<b>Effective rate</b>: your average tax across all your income.<br><b>Marginal rate</b>: the rate on your last dollar, and what each dollar of relief saves you.'
+  };
+  var box=document.getElementById('tipBox'), pinned=null;
+  function show(el){ box.innerHTML=TIPS[el.dataset.tip]||''; box.classList.add('on'); var r=el.getBoundingClientRect(), w=box.offsetWidth, h=box.offsetHeight;
+    var left=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8), top=r.top-h-10; if(top<8) top=r.bottom+10;
+    box.style.left=left+'px'; box.style.top=top+'px'; }
+  function hide(){ box.classList.remove('on'); pinned=null; }
+  document.addEventListener('mouseover',function(e){ var t=e.target.closest('.tip'); if(t) show(t); });
+  document.addEventListener('mouseout',function(e){ var t=e.target.closest('.tip'); if(t && !pinned) hide(); });
+  document.addEventListener('click',function(e){ var t=e.target.closest('.tip'); if(t){ if(pinned===t){ hide(); } else { pinned=t; show(t); } } else if(pinned){ hide(); } });
+  window.addEventListener('scroll',function(){ if(box.classList.contains('on')) hide(); },{passive:true});
+})();
+(function(){
+  var BR=[[20000,0],[30000,.02],[40000,.035],[80000,.07],[120000,.115],[160000,.15],[200000,.18],[240000,.19],[280000,.195],[320000,.20],[500000,.22],[1000000,.23],[Infinity,.24]];
+  function tax(ci){ var t=0, lo=0; ci=Math.max(0,ci); for(var i=0;i<BR.length;i++){ var hi=BR[i][0]; if(ci>lo) t+=(Math.min(ci,hi)-lo)*BR[i][1]; lo=hi; } return t; }
+  function marg(ci){ var lo=0; for(var i=0;i<BR.length;i++){ if(ci<=BR[i][0]) return BR[i][1]; } return .24; }
+  var OW_CAP=8000*12, EE=0.20, EIR=1000, RELIEF_CAP=80000;
+  function cpfRelief(inc,res){ return res==='local' ? EE*Math.min(inc,OW_CAP) : 0; }
+  // full calculation: donations are a deduction (uncapped), reliefs are capped at S$80,000 in total
+  function calc(o){
+    var base=cpfRelief(o.inc,o.res)+EIR;
+    var assess=Math.max(0,o.inc-2.5*(o.don||0));
+    var reliefs0=Math.min(RELIEF_CAP, base+(o.other||0));
+    var reliefs1Raw=base+(o.other||0)+(o.srs||0)+(o.cpf||0)+(o.cpfF||0);
+    var reliefs1=Math.min(RELIEF_CAP, reliefs1Raw);
+    var ci0=Math.max(0,o.inc-reliefs0), ci1=Math.max(0,assess-reliefs1);
+    return {t0:tax(ci0), t1:tax(ci1), ci0:ci0, ci1:ci1, capped:reliefs1Raw>RELIEF_CAP, over:reliefs1Raw-RELIEF_CAP};
+  }
+  window.SRSX={tax:tax, marg:marg, calc:calc};
+
+  var $=function(id){return document.getElementById(id);};
+  function money(n){ return 'S$'+Math.round(n).toLocaleString('en-US'); }
+  function pct(x){ var v=Math.round(x*1000)/10; return (v%1?v.toFixed(1):v.toFixed(0))+'%'; }
+  var res='local';
+
+  // bracket band strip, tick labels and the slice-by-slice table
+  var BCOL=['#c9d6cf','#9fb7ab','#86a797','#6e9784','#4d7a68','#a3763f','#93683a','#835b34','#734f2e','#634229','#523722','#422c1b','#2f2014'];
+  (function(){
+    var lo=0, strip='';
+    BR.slice(0,10).forEach(function(b,i){ var w=(b[0]-lo)/320000*100; lo=b[0]; strip+='<div style="width:'+w+'%;background:'+BCOL[i]+'">'+(w>4.5?pct(b[1]):'')+'</div>'; });
+    $('bands').innerHTML=strip;
+    var ticks=[0,20000,40000,80000,120000,160000,200000,240000,280000,320000];
+    $('ticks').innerHTML=ticks.map(function(t,i){ return '<span class="'+(i===0?'first':i===ticks.length-1?'last':'')+'" style="left:'+(t/320000*100)+'%">'+(t?'S$'+(t/1000)+'k':'S$0')+'</span>'; }).join('');
+  })();
+  function renderSlabs(ci){
+    var lo=0, cum=0, rows='';
+    BR.forEach(function(b,i){
+      var hi=b[0], r=b[1], slice=(hi===Infinity?0:(hi-lo)*r);
+      var label = lo===0 ? 'First '+money(hi) : (hi===Infinity ? 'Above '+money(lo) : money(lo+1)+' to '+money(hi));
+      var me = ci!=null && ci>lo && ci<=hi;
+      cum += slice;
+      rows+='<tr class="'+(me?'me':'')+'"><td><span class="sw" style="background:'+BCOL[i]+'"></span>'+label+'</td><td class="rate">'+(r?pct(r):'0%')+'</td><td>'+(hi===Infinity?'24% of every dollar':money(slice))+'</td><td>'+(hi===Infinity?'&ndash;':money(cum))+'</td></tr>';
+      lo=hi;
+    });
+    $('slabTable').innerHTML='<tr><th>Chargeable income slice</th><th>Rate</th><th>Tax on this slice</th><th>Total tax at top of slice</th></tr>'+rows;
+  }
+
+  function renderTable(){
+    var cap=res==='local'?15300:35700;
+    var incs=[60000,80000,100000,120000,150000,200000,250000,300000];
+    $('taxTable').innerHTML='<tr><th>Annual income</th><th>Chargeable income</th><th>Tax payable</th><th>Effective rate<span class="tip" data-tip="eff">i</span></th><th>Marginal rate<span class="tip" data-tip="marg">i</span></th><th>Saved with max SRS</th></tr>'+incs.map(function(inc){
+      var c=calc({inc:inc,res:res}), s=calc({inc:inc,res:res,srs:cap});
+      return '<tr><td class="hi">'+money(inc)+'</td><td>'+money(c.ci0)+'</td><td class="hi">'+money(c.t0)+'</td><td>'+pct(c.t0/inc)+'</td><td>'+pct(marg(c.ci0))+'</td><td class="sv">'+money(c.t0-s.t1)+'</td></tr>';
+    }).join('');
+    $('tableNote').textContent = res==='local'
+      ? 'Citizen / PR employee under 55, no bonus: after CPF relief (20% of wages up to S$96,000) and S$1,000 Earned Income Relief. Max SRS = S$15,300.'
+      : 'Foreigner (tax resident) employee: no CPF relief, S$1,000 Earned Income Relief only. Max SRS = S$35,700.';
+  }
+
+  function render(){
+    var inc=Math.max(0,parseFloat($('cInc').value)||0);
+    var cap=res==='local'?15300:35700;
+    var srsEl=$('cSrs'); srsEl.max=cap; if(+srsEl.value>cap) srsEl.value=cap;
+    $('srsNote').textContent='Cap S$'+cap.toLocaleString('en-US')+(res==='local'?' (Citizens & PRs)':' (foreigners)');
+    $('fCpf').style.display=$('fCpfF').style.display=res==='local'?'':'none';
+    var o={inc:inc,res:res,srs:+srsEl.value,cpf:res==='local'?+$('cCpf').value:0,cpfF:res==='local'?+$('cCpfF').value:0,don:0,other:Math.max(0,parseFloat($('cOther').value)||0)};
+    $('vSrs').textContent=money(o.srs); $('vCpf').textContent=money(+$('cCpf').value); $('vCpfF').textContent=money(+$('cCpfF').value);
+    $('incNote').textContent = res==='local' ? 'CPF relief applied automatically: '+money(cpfRelief(inc,res))+'.' : 'Foreigners have no CPF relief.';
+    var c=calc(o), save=c.t0-c.t1;
+    renderSlabs(c.ci0);
+    $('rBefore').textContent=money(c.t0); $('rBeforeS').textContent='Marginal rate '+pct(marg(c.ci0))+(inc?', effective '+pct(c.t0/inc):'');
+    $('rAfter').textContent=money(c.t1); $('rAfterS').textContent='Marginal rate '+pct(marg(c.ci1))+(inc?', effective '+pct(c.t1/inc):'');
+    $('rSave').textContent=money(save); $('rSaveS').textContent=c.t0>0?pct(save/c.t0)+' less tax':'No tax to save';
+    var mx=Math.max(c.t0,1); $('b1').style.width=(c.t0/mx*100)+'%'; $('b2').style.width=(c.t1/mx*100)+'%'; $('b1l').textContent=money(c.t0); $('b2l').textContent=money(c.t1);
+    // marginal breakdown: add each item in turn
+    var items=[['SRS contribution',{srs:o.srs}],['CPF top-up (own)',{cpf:o.cpf}],['CPF top-up (family)',{cpfF:o.cpfF}]];
+    var acc={inc:inc,res:res,other:o.other}, prev=calc(acc).t1, rows='';
+    items.forEach(function(it){ var k=Object.keys(it[1])[0]; if(!it[1][k]) return; acc[k]=it[1][k]; var now=calc(acc).t1; rows+='<tr><td>'+it[0]+' '+money(it[1][k])+'</td><td>'+money(prev-now)+' saved</td></tr>'; prev=now; });
+    $('brk').innerHTML = rows ? rows+'<tr class="tot"><td>Total saved this year</td><td>'+money(save)+'</td></tr>' : '';
+    $('capWarn').innerHTML = c.capped ? '<div class="warn">Total reliefs exceed the S$80,000 cap by '+money(c.over)+'. Reliefs above the cap give no extra saving.</div>' : '';
+    $('calcNote').textContent = o.srs>0 ? 'The SRS money is not spent: it stays yours, invested for retirement. The saving is the tax you no longer pay on it.' : '';
+  }
+
+  function withdrawTable(){
+    var b=Math.max(0,parseFloat($('wBal').value)||0), yr=b/10;
+    var tLump=tax(b*0.5), tSpread=tax(yr*0.5)*10;
+    $('wTable').innerHTML='<tr><td>Taken out in one go</td><td style="color:var(--red)">'+money(tLump)+' tax</td></tr><tr><td>Spread over 10 years ('+money(yr)+' a year)</td><td>'+money(tSpread)+' tax in total</td></tr>';
+  }
+
+  function setRes(r){ res=r; ['resToggle1','resToggle2'].forEach(function(id){ [].forEach.call($(id).querySelectorAll('button'),function(b){ b.classList.toggle('on',b.dataset.r===r); }); }); renderTable(); render(); }
+  ['resToggle1','resToggle2'].forEach(function(id){ $(id).addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) setRes(b.dataset.r); }); });
+  ['cInc','cSrs','cCpf','cCpfF','cOther'].forEach(function(id){ $(id).addEventListener('input',render); });
+  $('wBal').addEventListener('input',withdrawTable);
+  renderTable(); render(); withdrawTable();
+})();
+</script>
+</body>
+</html>
+</template>
+
+<template id="tpl-srs-notes"><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRS and Tax Planning: Advisor Notes</title>
+<style>
+  :root{--navy:#1c2b3a;--bronze:#a3763f;--red:#b4492f;--teal:#4d7a68;--cream:#faf7f2;--line:#e4ddd2;--muted:#6b6f76}
+  body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:var(--cream);color:#232323;line-height:1.6}
+  .wrap{max-width:920px;margin:0 auto;padding:40px 28px 60px}
+  .lock{background:#f6e4dd;color:var(--red);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:22px}
+  h1{font-family:Georgia,serif;color:var(--navy);font-size:32px;margin:0 0 6px}
+  h2{font-family:Georgia,serif;color:var(--navy);font-size:21px;margin:30px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 10px}
+  ul{padding-left:20px;margin:6px 0} li{margin:5px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  th{background:#f2ece2;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)}
+  .q{font-weight:700;color:var(--navy);margin-top:14px}
+  .a{margin:4px 0 0}
+  .cite{font-size:12px;color:var(--muted)}
+  .box{background:#fff;border:1px solid var(--line);border-left:4px solid var(--bronze);border-radius:10px;padding:12px 16px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lock">Advisor notes. Internal reference only, do not screen-share with the client.</div>
+  <h1>SRS and Tax Planning</h1>
+  <p class="sub">Flow: what you pay today &rarr; reliefs most people miss &rarr; SRS &rarr; their own numbers &rarr; withdrawals &rarr; is it right for them.</p>
+
+  <h2>1. The one idea to land</h2>
+  <div class="box">Every S$1 of relief saves the client their <b>marginal rate</b>, not their effective rate. The saving from SRS is simply contribution &times; marginal rate (as long as it stays within one slice).</div>
+  <ul>
+    <li>Effective rate = total tax &divide; income (the average). It always looks small; don't use it to size the saving.</li>
+    <li>The bracket table is on <b>chargeable</b> income. A S$100k employee sits in the 7% slice, not 11.5%, because CPF relief (S$19,200) and Earned Income Relief (S$1,000) come off first. Expect this question.</li>
+    <li>No personal income tax rebate for YA 2026 (Budget 2026), so reliefs carry more weight this year.</li>
+  </ul>
+
+  <h2>2. Numbers to have ready</h2>
+  <table>
+    <tr><th>Annual income (employee, under 55)</th><th>Tax</th><th>Marginal</th><th>Saved with S$15,300 SRS</th></tr>
+    <tr><td>S$100,000</td><td>S$3,336</td><td>7%</td><td>S$1,071</td></tr>
+    <tr><td>S$120,000</td><td>S$5,627</td><td>11.5%</td><td>S$1,759</td></tr>
+    <tr><td>S$130,000</td><td>S$6,777</td><td>11.5%</td><td>S$1,760</td></tr>
+    <tr><td>S$160,000</td><td>S$10,920</td><td>15%</td><td>S$2,295</td></tr>
+  </table>
+  <ul>
+    <li>SRS caps: S$15,300 Citizens and PRs, S$35,700 foreigners. Contribute by 31 Dec for this year's relief.</li>
+    <li>All personal reliefs capped at S$80,000 a year; the calculator warns when it is breached.</li>
+    <li>CPF Cash Top-up Relief: up to S$8,000 self (shared with MediSave top-ups) and S$8,000 family. Spouse/sibling only if they earned S$8,000 or less the year before. Top-ups that attract matching grants don't qualify.</li>
+  </ul>
+
+  <h2>3. The withdrawal story (the strongest part)</h2>
+  <ul>
+    <li>From the statutory retirement age at first contribution, only 50% of each withdrawal is taxable; withdrawals can be spread over 10 years.</li>
+    <li>With no other income, up to S$40,000 a year withdrawn = S$20,000 taxable = S$0 tax. A S$400k balance taken over 10 years can be tax free; taken in one go it costs about S$21,150.</li>
+    <li>Withdrawal age lock: first contribution before 1 Jul 2022 &rarr; 62; 1 Jul 2022 to 30 Jun 2026 &rarr; 63; from 1 Jul 2026 &rarr; 64. A S$1 contribution locks it in.</li>
+    <li>Early withdrawal: 100% taxable plus 5% penalty (exceptions: death, medical grounds, foreigners after 10 years).</li>
+  </ul>
+
+  <h2>4. Who it suits (qualify before pitching)</h2>
+  <ul>
+    <li>Good fit: marginal rate 7% or more, money they won't touch until their 60s, will invest it (idle SRS cash earns almost nothing), expect lower income in retirement.</li>
+    <li>Poor fit: 2% or 3.5% marginal, may need the cash, no emergency fund or protection gaps, large retirement income expected.</li>
+    <li>Qualifying question: "Would this money have sat untouched anyway?" not "Can you afford S$15,300?"</li>
+  </ul>
+
+  <h2>5. Objections and responses</h2>
+  <div class="q">"That's not much for locking up S$15,300."</div>
+  <p class="a">Agree. At 7% it's about S$1,070 a year on money you were saving anyway, plus tax-free growth inside SRS and a 50% taxable exit. If the money wouldn't have been saved regardless, it's not worth it.</p>
+  <div class="q">"What if I need the money?"</div>
+  <p class="a">Then SRS is the wrong place for it: early withdrawal is fully taxable plus 5%. That's why we build the emergency fund first.</p>
+  <div class="q">"Can't I just top up CPF instead?"</div>
+  <p class="a">Yes, and you can do both. CPF top-up earns a guaranteed floor rate but is even less accessible. Stack them within the S$80,000 relief cap.</p>
+  <div class="q">"I'm self-employed. Does this apply to me?"</div>
+  <p class="a">SRS works the same. On top of that, voluntary CPF contributions to all three accounts get relief up to the lowest of 37% of net trade income, the CPF Annual Limit (S$37,740) or the amount contributed; compulsory MediSave is separate and gets full relief. The deck's calculator assumes an employee, so work self-employed cases separately.</p>
+
+  <h2>6. Next step and compliance</h2>
+  <ul>
+    <li>Close on "what to put inside your SRS". AIA SRS-eligible solutions will be added to this deck later.</li>
+    <li>This is general information, not tax advice. Point clients to IRAS for their own assessment.</li>
+    <li>Calculator assumptions: tax-resident employee under 55, no bonus, CPF relief at 20% on wages up to the S$8,000 monthly Ordinary Wage ceiling, Earned Income Relief S$1,000; foreigners assumed tax resident with no CPF.</li>
+  </ul>
+  <p class="cite">Sources: IRAS individual income tax rates (YA 2024 onwards); PwC Worldwide Tax Summaries Singapore (reviewed July 2026); IRAS SRS relief; IRAS CPF Cash Top-up Relief; CPF Board (retirement age and SRS lock-in, CPF Annual Limit); Grant Thornton Budget 2026 summary. Correct as at November 2026.</p>
 </div>
 </body>
 </html>
