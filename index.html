@@ -646,6 +646,23 @@
 #proposalLayer .pp-p3future b{color:var(--pp-ink);font-weight:600}
 #proposalLayer .pp-p3fine{font-size:.66rem;color:var(--pp-muted);line-height:1.5;margin-top:.8rem}
 @media(max-width:900px){#proposalLayer .pp-p3{grid-template-columns:1fr;gap:1.4rem}}
+#proposalLayer .pp-plp{display:grid;grid-template-columns:.85fr 1.15fr;gap:2.4rem;align-items:center;width:100%}
+#proposalLayer .pp-plp .pp-pcol .pp-facts{gap:.5rem;margin-top:.9rem}
+#proposalLayer .pp-plp .pp-fact .pp-fv{font-size:1rem}
+#proposalLayer .pp-plp-note{font-size:.76rem;color:var(--pp-muted);line-height:1.45;margin-top:.5rem}
+#proposalLayer .pp-plp-status{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-radius:14px;padding:.75rem 1.1rem;flex-wrap:wrap}
+#proposalLayer .pp-plp-status span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+#proposalLayer .pp-plp-status b{font-family:var(--pp-serif);font-size:1.45rem;font-weight:500;color:var(--pp-ink)}
+#proposalLayer .pp-plp-status.ok{background:#e6f0eb;border:1px solid #bcd6c9}#proposalLayer .pp-plp-status.ok span{color:var(--pp-pine)}
+#proposalLayer .pp-plp-status.bad{background:#f6e4dd;border:1px solid #e9bfb1}#proposalLayer .pp-plp-status.bad span{color:var(--pp-terra)}
+#proposalLayer .pp-plp-gone{border-top-color:var(--pp-terra)!important;background:#fbf3ef}
+#proposalLayer .pp-plp-gone .pp-pa3val{color:var(--pp-terra)}
+#proposalLayer .pp-plp-scen{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.7rem}
+#proposalLayer .pp-plp-scen .lab{font-size:.74rem;color:var(--pp-muted);margin-right:.2rem}
+#proposalLayer .pp-plp-sc{border:1px solid var(--pp-line);border-radius:20px;padding:.25rem .7rem;font-size:.76rem;background:#fff;display:flex;gap:.4rem}
+#proposalLayer .pp-plp-sc span{color:var(--pp-muted)}#proposalLayer .pp-plp-sc.ok b{color:var(--pp-pine)}#proposalLayer .pp-plp-sc.bad b{color:var(--pp-terra)}
+#proposalLayer .pp-plp-sc.you{border-color:var(--pp-gold);box-shadow:0 0 0 2px rgba(195,155,90,.2)}
+@media(max-width:900px){#proposalLayer .pp-plp{grid-template-columns:1fr;gap:1.2rem}}
 #proposalLayer .pp-pa3{display:grid;grid-template-columns:.8fr 1.2fr;gap:2.6rem;align-items:center;width:100%}
 #proposalLayer .pp-pa3 .pp-pcol .pp-facts{gap:.5rem;margin-top:.9rem}
 #proposalLayer .pp-pa3 .pp-fact .pp-fv{font-size:1rem}
@@ -1121,6 +1138,7 @@
         <button class="btn small" onclick="App.propAddPolicy('ci','AIA Ultimate Critical Cover')">+ Ultimate Critical Cover</button>
         <button class="btn small" onclick="App.propAddPolicy('protect3','AIA Protect 3')">+ AIA Protect 3</button>
         <button class="btn small" onclick="App.propAddPolicy('proachiever','AIA Pro Achiever 3.0')">+ AIA Pro Achiever 3.0</button>
+        <button class="btn small" onclick="App.propAddPolicy('plp','AIA Pro Lifetime Protector (II)')">+ AIA Pro Lifetime Protector (II)</button>
         <button class="btn small" onclick="App.propAddPolicy('accident','AIA Solitaire Personal Accident')">+ Solitaire Personal Accident</button>
         <button class="btn small" onclick="App.propAddPolicy('hospital','A')">+ HealthShield Gold Max A</button>
         <button class="btn small" onclick="App.propAddPolicy('hospital','B')">+ HealthShield Gold Max B</button>
@@ -3563,6 +3581,7 @@ const App = {
       if(pol.kind==='hospital'){ const t=ppHospitalTotals(pol); return { plan: (pol.name||'')+(pol.riderName?' + '+pol.riderName:''), medisave: t.totalMedisave, cash: t.totalCash }; }
       if(pol.kind==='accident') return { plan: pol.name||'', medisave: 0, cash: ppAccidentTotal(pol) };
       if(pol.kind==='proachiever') return { plan: pol.name||'', medisave: 0, cash: pa3Annual(pol) };
+      if(pol.kind==='plp') return { plan: pol.name||'', medisave: 0, cash: num(pol.premium) };
       // wholelife, term, ci all keep a single annual cash premium field
       return { plan: pol.name||'', medisave: 0, cash: num(pol.premium) };
     });
@@ -3637,7 +3656,7 @@ const App = {
     } else if(name){
       pol.name=name;
     }
-    if(kind==='term' || kind==='protect3' || kind==='proachiever'){
+    if(kind==='term' || kind==='protect3' || kind==='proachiever' || kind==='plp'){
       const p=this.person();
       if(p && p.dob){ const a=ageFrom(p.dob); if(a!=null) pol.startAge=String(a); }
     }
@@ -3731,7 +3750,7 @@ const App = {
   },
   renderProposalPolicies(){
     const pr=this.currentProposal();
-    const kindLabel={wholelife:'Whole Life',hospital:'Hospital & Surgical',accident:'Personal Accident',ci:'Critical Illness',term:'Term Life',protect3:'Critical Illness (Protect 3)',proachiever:'Investment (Pro Achiever)'};
+    const kindLabel={wholelife:'Whole Life',hospital:'Hospital & Surgical',accident:'Personal Accident',ci:'Critical Illness',term:'Term Life',protect3:'Critical Illness (Protect 3)',proachiever:'Investment (Pro Achiever)',plp:'Whole life + CI (Pro Lifetime Protector)'};
     $('#propPolicyBlocks').innerHTML=(pr.policies||[]).map((pol,i)=>{
       let body='';
       if(pol.kind==='wholelife'){
@@ -3786,6 +3805,36 @@ const App = {
           <div class="cardhint">The "How claims are counted" box and the Ultimate Relapse Benefit callout (UCC Enhancer rider: 5 major conditions, 50% of IA per claim, 100% of IA total, 2-year wait from last diagnosis) are fixed product wording and shown automatically below — no need to add it here.</div>
           <div class="pp-editor-sub">Feature chips (comma separated)</div>
           <input type="text" placeholder="e.g. 150 Medical Conditions (73 illnesses), Ultimate Reset Benefit, Death Benefit, Catastrophic CI Benefit (Enhancer), Ultimate Relapse Benefit (Enhancer)" value="${esc((pol.features||[]).join(', '))}" oninput="App.propPolicyFeatures(${i},this.value)">
+        `;
+      } else if(pol.kind==='plp'){
+        const pr3=x=>plpProject(Object.assign({},pol,{returnPct:x}));
+        const lapseTxt=r=>{ const p=pr3(r); return p.lapse?('age '+p.lapse.age):'100'; };
+        const sel=(key,opts,val)=>`<select onchange="App.propPolicyField(${i},'${key}',this.value${key==='tpd'||key==='tca'||key==='relapse'?"==='1'":''}); App.renderProposalPolicies()">${opts.map(o=>`<option value="${o[0]}" ${String(val)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+        body=`
+          <div class="form-row">
+            <div><label>Type / label</label><input type="text" placeholder="Whole life protection" value="${esc(pol.type)}" oninput="App.propPolicyField(${i},'type',this.value)"></div>
+            <div><label>Plan name</label><input type="text" list="dlPropPlans" placeholder="AIA Pro Lifetime Protector (II)" value="${esc(pol.name)}" oninput="App.propPolicyField(${i},'name',this.value)"></div>
+          </div>
+          <div class="form-row">
+            <div><label>Start age (auto-filled from DOB)</label><input type="number" placeholder="e.g. 30" value="${esc(pol.startAge)}" oninput="App.propPolicyField(${i},'startAge',this.value)" onchange="App.renderProposalPolicies()"></div>
+            <div><label>Gender</label>${sel('gender',[['M','Male'],['F','Female']],pol.gender||'M')}</div>
+            <div><label>Smoker</label>${sel('smoker',[['N','Non-smoker'],['S','Smoker']],pol.smoker||'N')}</div>
+          </div>
+          <div class="form-row">
+            <div><label>Death cover (S$)</label><input type="text" inputmode="decimal" class="money" placeholder="e.g. 200,000" value="${fmt2(pol.sumAssured)}" oninput="App.propPolicyField(${i},'sumAssured',this.value)" onchange="App.renderProposalPolicies()"></div>
+            <div><label>Lifetime Critical Cover, early to major CI (S$, 0 = none)</label><input type="text" inputmode="decimal" class="money" placeholder="e.g. 200,000" value="${fmt2(pol.lccAmount)}" oninput="App.propPolicyField(${i},'lccAmount',this.value)" onchange="App.renderProposalPolicies()"></div>
+          </div>
+          <div class="form-row">
+            <div><label>Premium / year (S$)</label><input type="text" inputmode="decimal" class="money" placeholder="e.g. 3,600" value="${fmt2(pol.premium)}" oninput="App.propPolicyField(${i},'premium',this.value)" onchange="App.renderProposalPolicies()"></div>
+            <div><label>Years of premium</label><input type="number" min="1" max="70" placeholder="20" value="${esc(pol.premiumYears)}" oninput="App.propPolicyField(${i},'premiumYears',this.value)" onchange="App.renderProposalPolicies()"></div>
+            <div><label>Return % p.a. (before 1.5% fund fee)</label><input type="number" step="0.5" min="0" max="15" placeholder="6" value="${esc(pol.returnPct)}" oninput="App.propPolicyField(${i},'returnPct',this.value)" onchange="App.renderProposalPolicies()"></div>
+          </div>
+          <div class="form-row">
+            <div><label>TPD rider (to age 70)</label>${sel('tpd',[['1','On'],['0','Off']],pol.tpd!==false?'1':'0')}</div>
+            <div><label>Major CI, accelerated</label>${sel('tca',[['0','Off'],['1','On']],pol.tca?'1':'0')}</div>
+            <div><label>Relapse Benefit</label>${sel('relapse',[['0','Off'],['1','On']],pol.relapse?'1':'0')}</div>
+          </div>
+          <div class="cardhint">Cover lasts to: 4% &rarr; ${lapseTxt(4)} &middot; 6% &rarr; ${lapseTxt(6)} &middot; 8% &rarr; ${lapseTxt(8)}. Same method as AIA&rsquo;s policy illustration (checked within S$50).</div>
         `;
       } else if(pol.kind==='proachiever'){
         const paRows=pa3Project(pol,75), paStart=pa3StartAge(pol);
@@ -4352,6 +4401,129 @@ function ppPa3Section(pol){
   </div>${ppPolicyFoot()}</section>`;
 }
 
+// ---------- AIA Pro Lifetime Protector (II), Max option, with CI riders : one-page policy slide ----------
+// Source: Product Summary PLP (II) ver 2.0 (092024) and Optional Benefits (Max) ver 3.0 (072025).
+// Rates: Appendix A (death), rider Appendices A-D (TPD, major CI, Lifetime Critical Cover, Relapse), per S$1,000 a year,
+// keyed by attained age and MS/MN/FS/FN (male/female, smoker/non-smoker).
+const PLP_RATES = {"base":{"MS":[0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.46,0.55,0.63,0.63,0.63,0.63,0.63,0.63,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.96,0.97,0.99,1.0,1.02,1.06,1.08,1.09,1.11,1.13,1.13,1.27,1.41,1.59,1.76,1.97,2.17,2.37,2.59,2.78,3.0,3.2,3.6,4.01,4.51,5.06,5.66,6.47,7.6,8.87,9.81,10.77,11.69,12.62,13.49,14.43,15.52,16.75,18.35,21.12,23.97,26.65,29.28,31.8,34.49,37.37,40.43,43.68,47.11,50.75,54.85,59.23,63.85,68.75,73.92,79.37,85.11,91.11,97.4,103.93,110.71,119.29,128.39,140.41,155.0,166.14,180.24,196.98,209.93,224.77,237.78,257.33,278.58,299.59,318.29],"MN":[0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.46,0.55,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.7,0.77,0.86,0.95,1.05,1.15,1.25,1.36,1.45,1.64,1.85,2.09,2.33,2.63,2.96,3.33,3.84,4.54,5.34,5.97,6.63,7.28,7.95,8.63,9.37,10.21,11.17,12.4,13.71,15.46,17.09,18.87,20.82,22.94,25.27,27.81,30.58,33.58,36.86,40.42,44.3,48.49,53.04,57.95,63.26,69.0,75.17,81.81,88.94,96.57,106.13,116.57,129.28,144.76,157.44,173.37,192.38,206.64,222.99,237.78,257.33,278.58,299.59,318.29],"FS":[0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.46,0.55,0.63,0.63,0.63,0.63,0.63,0.63,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.74,0.83,0.93,1.05,1.18,1.31,1.45,1.59,1.71,1.84,1.99,2.13,2.35,2.65,2.99,3.39,4.07,4.84,5.75,6.47,7.21,7.94,8.71,9.46,10.26,11.18,12.14,13.18,14.35,15.7,17.19,18.88,20.77,22.86,25.15,27.62,30.24,33.0,35.89,38.99,42.35,45.95,49.83,53.99,58.47,63.86,70.74,77.89,85.98,93.33,101.51,110.48,121.48,134.85,145.99,160.02,176.72,188.92,203.52,217.44,235.76,255.69,275.48,293.2],"FN":[0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.46,0.55,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.64,0.65,0.72,0.8,0.89,0.97,1.06,1.15,1.24,1.32,1.42,1.52,1.68,1.89,2.13,2.42,2.91,3.48,4.14,4.68,5.24,5.8,6.4,7.0,7.66,8.4,9.19,10.04,11.01,12.13,13.39,14.84,16.49,18.34,20.38,22.55,24.89,27.38,30.03,32.92,36.08,39.54,43.32,47.44,51.93,57.36,64.28,71.38,79.5,87.1,95.61,105.06,116.64,130.78,142.54,157.29,174.89,188.23,203.52,217.44,235.76,255.69,275.48,293.2],"from":0},"tda":{"MS":[0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.08,0.09,0.09,0.1,0.1,0.1,0.11,0.11,0.11,0.12,0.12,0.12,0.13,0.13,0.13,0.14,0.14,0.15,0.16,0.16,0.17,0.18,0.19,0.21,0.23,0.25,0.27,0.3,0.33,0.37,0.41,0.46,0.51,0.57,0.64,0.71,0.79,0.88,0.98,1.1,1.22,1.35,1.49,1.66,1.83,2.03,2.25,2.49,2.77,3.06,3.39,3.76],"MN":[0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.08,0.08,0.08,0.08,0.09,0.09,0.09,0.1,0.1,0.1,0.1,0.11,0.11,0.11,0.12,0.12,0.13,0.13,0.14,0.15,0.16,0.17,0.19,0.2,0.22,0.25,0.27,0.3,0.34,0.37,0.42,0.47,0.52,0.58,0.65,0.72,0.81,0.9,1.0,1.11,1.22,1.36,1.5,1.66,1.84,2.04,2.26,2.51,2.78,3.08],"FS":[0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.08,0.08,0.08,0.09,0.09,0.09,0.1,0.1,0.1,0.11,0.11,0.11,0.12,0.12,0.12,0.13,0.13,0.14,0.14,0.15,0.16,0.17,0.18,0.19,0.21,0.23,0.25,0.27,0.3,0.33,0.37,0.42,0.46,0.52,0.58,0.65,0.72,0.8,0.89,1.0,1.11,1.23,1.36,1.51,1.67,1.85,2.05,2.27,2.51,2.78,3.09,3.42],"FN":[0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.07,0.07,0.07,0.08,0.08,0.08,0.08,0.09,0.09,0.09,0.09,0.1,0.1,0.1,0.11,0.11,0.11,0.12,0.13,0.13,0.14,0.15,0.17,0.18,0.2,0.22,0.24,0.27,0.3,0.33,0.37,0.42,0.46,0.52,0.58,0.64,0.72,0.8,0.89,0.98,1.09,1.21,1.34,1.48,1.64,1.82,2.01,2.23,2.47,2.74],"from":0},"tca":{"MS":[0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.39,0.39,0.39,0.39,0.39,0.46,0.54,0.54,0.54,0.57,0.57,0.6,0.64,0.69,0.73,0.79,0.86,0.93,1.0,1.07,1.21,1.31,1.45,1.65,1.86,2.1,2.35,2.63,2.96,3.36,3.83,4.33,4.84,5.4,6.07,6.82,7.66,8.58,9.58,10.54,11.59,12.82,14.15,15.6,17.48,19.69,21.58,23.63,25.82,27.76,29.84,32.06,34.44,37.0,39.73,42.66,45.79,51.02,59.1,59.69,66.96,77.91,87.07,93.28,99.92,106.98,112.58,117.78,123.17,128.9,133.01,137.26,141.64,146.16,150.82,155.64,160.6,165.73,171.02,172.73,174.46,176.2,177.96,179.74,181.54,223.0,226.17,228.43],"MN":[0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.39,0.39,0.39,0.39,0.39,0.39,0.39,0.39,0.39,0.39,0.39,0.4,0.41,0.43,0.45,0.48,0.51,0.54,0.57,0.62,0.66,0.73,0.82,0.92,1.02,1.14,1.28,1.42,1.58,1.76,1.95,2.21,2.47,2.75,3.1,3.47,3.9,4.37,4.88,5.43,6.02,6.66,7.36,8.1,9.24,10.5,11.86,13.37,14.94,15.99,16.99,18.01,19.05,20.06,21.84,24.22,26.93,30.01,34.77,36.89,39.14,41.53,46.62,50.82,55.31,58.62,61.53,66.91,71.96,75.48,79.97,84.74,89.78,95.13,100.8,106.8,113.16,119.9,127.04,128.81,130.51,131.81,133.13,134.46,135.81,137.17,138.54,139.92],"FS":[0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.56,0.57,0.61,0.61,0.61,0.61,0.61,0.64,0.69,0.74,0.8,0.85,0.94,1.01,1.2,1.44,1.78,2.21,2.54,2.87,3.31,3.8,4.5,5.03,5.57,6.3,6.92,7.56,8.24,8.95,9.69,10.22,10.35,10.52,10.52,11.09,11.83,12.6,13.38,14.64,16.16,17.8,19.31,20.75,22.3,23.97,25.75,27.66,29.7,31.89,34.23,36.73,39.41,42.27,44.39,48.59,52.07,55.79,59.76,63.98,65.97,66.63,68.39,70.68,73.77,77.0,80.36,83.88,87.54,91.37,95.36,99.53,103.88,106.72,109.63,112.77,116.19,124.11,136.71,151.75,168.68,170.36],"FN":[0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.48,0.48,0.48,0.48,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.42,0.44,0.47,0.49,0.53,0.57,0.61,0.7,0.8,1.01,1.25,1.44,1.63,1.87,2.08,2.42,2.93,3.19,3.58,4.09,4.64,5.2,5.43,5.54,5.73,5.8,5.89,5.88,5.87,6.17,6.47,7.54,8.2,9.05,9.97,10.8,3.0,12.69,13.71,14.77,15.74,16.73,17.73,18.75,19.75,21.5,23.06,22.62,24.65,26.38,27.17,31.06,33.67,36.35,40.68,45.08,49.57,52.68,55.99,59.51,63.24,67.21,71.43,75.91,80.68,85.74,88.07,90.5,93.08,95.89,99.01,102.43,106.0,109.18,112.78],"from":0},"lcc":{"MS":[3.76,3.33,2.92,2.54,2.22,1.96,1.77,1.65,1.6,1.61,1.67,1.76,1.88,2.04,2.24,2.53,2.96,3.31,3.65,3.95,4.1,4.17,4.2,4.21,4.22,4.25,4.3,4.38,4.48,4.6,4.74,4.91,5.11,5.34,5.6,5.9,6.25,6.64,7.09,7.57,8.08,8.2,8.31,8.43,8.54,9.3,10.94,13.19,15.83,18.69,21.64,24.59,27.49,30.3,33.03,35.68,38.31,40.95,43.68,46.56,49.67,53.09,56.9,61.18,66.0,71.44,77.56,84.43,92.07,100.55,109.88,120.08,131.16,143.11,155.93,169.58,184.03,199.23,215.13,231.67,248.78,266.4,284.46,302.87,321.57,340.5,359.59,378.8,398.08,417.43,436.84,456.34,475.97,495.82,516.0,536.68,558.05,580.37,603.95,629.15],"MN":[3.67,3.25,2.85,2.48,2.17,1.91,1.73,1.61,1.56,1.57,1.6,1.73,1.86,2.03,2.23,2.34,2.4,2.47,2.54,2.6,2.67,2.73,2.8,2.87,2.93,3.0,3.06,3.13,3.2,3.26,3.33,3.39,3.55,3.7,3.85,4.01,4.16,4.31,4.46,4.76,5.11,5.55,5.98,6.42,6.85,7.4,8.07,8.82,9.63,10.5,11.41,12.36,13.36,14.43,15.58,16.82,18.17,19.66,21.31,23.13,25.16,27.41,29.9,32.65,35.69,39.01,42.65,46.61,50.9,55.53,60.5,65.82,71.5,77.52,83.9,90.64,97.73,105.17,112.97,121.13,129.66,138.56,147.84,157.53,167.65,178.22,189.29,200.89,213.09,225.95,239.56,253.99,269.37,285.82,303.48,322.52,343.11,365.46,389.81,416.42],"FS":[3.55,3.16,2.76,2.41,2.14,1.93,1.78,1.67,1.59,1.52,1.48,1.46,1.47,1.51,1.6,1.73,1.87,2.03,2.2,2.5,2.84,3.15,3.38,3.55,3.65,3.74,3.83,3.96,4.17,4.46,4.85,5.33,5.89,6.52,7.18,7.86,8.56,9.27,10.03,10.91,12.04,12.55,13.23,13.57,13.69,14.63,16.15,18.04,20.13,22.3,24.46,26.53,28.49,30.3,31.98,33.53,35.0,36.41,37.83,39.31,40.9,42.68,44.7,47.04,49.75,52.89,56.53,60.7,65.45,70.82,76.85,83.56,90.96,99.08,107.92,117.48,127.76,138.76,150.46,162.86,175.95,189.73,204.17,219.3,235.12,251.64,268.91,286.95,305.85,325.69,346.57,368.63,392.03,416.98,443.72,472.53,503.74,537.72,574.9,615.79],"FN":[3.52,3.13,2.74,2.39,2.12,1.91,1.76,1.65,1.57,1.51,1.47,1.45,1.46,1.5,1.56,1.64,1.69,1.75,1.8,1.83,1.86,1.89,1.91,1.93,1.95,1.97,2.01,2.08,2.18,2.33,2.52,2.76,3.05,3.39,3.77,4.18,4.62,5.07,5.51,5.93,6.3,6.75,7.05,7.35,7.65,7.94,8.24,9.39,10.63,11.88,13.07,14.15,15.1,15.9,16.57,17.12,17.58,17.98,18.37,18.8,19.31,19.97,20.82,21.92,23.33,25.08,27.23,29.82,32.89,36.48,40.61,45.3,50.59,56.47,62.97,70.09,77.82,86.18,95.16,104.76,114.97,125.79,137.22,149.28,161.96,175.28,189.28,203.99,219.47,235.77,252.99,271.22,290.6,311.29,333.45,357.32,383.14,411.19,441.8,475.35],"from":0},"rel":{"MS":[0.76,0.67,0.59,0.51,0.44,0.39,0.35,0.33,0.32,0.32,0.33,0.35,0.38,0.41,0.45,0.5,0.59,0.66,0.73,0.79,0.82,0.83,0.84,0.84,0.85,0.85,0.87,0.87,0.89,0.92,0.95,0.99,1.02,1.07,1.12,1.18,1.25,1.33,1.41,1.51,1.62,1.64,1.67,1.68,1.71,1.86,2.19,2.64,3.17,3.74,4.33,4.92,5.5,6.06,6.6,7.14,7.66,8.19,8.74,9.31,9.94,10.62,11.38,12.23,13.2,14.29,15.52,16.88,18.42,20.11,21.97,24.01,26.23,28.63,31.19,33.91,36.8,39.84,43.02,46.33,49.76,53.29,56.89,60.57,64.31,68.1,71.92,75.75,79.62,83.49,87.37,91.27,95.2,99.16,103.2,107.34,111.61,116.08,120.79,125.82],"MN":[0.73,0.65,0.57,0.5,0.43,0.38,0.34,0.33,0.31,0.31,0.32,0.34,0.37,0.4,0.44,0.47,0.49,0.5,0.5,0.52,0.53,0.55,0.56,0.57,0.59,0.6,0.62,0.63,0.64,0.65,0.66,0.68,0.71,0.74,0.77,0.8,0.83,0.86,0.9,0.95,1.03,1.11,1.2,1.28,1.37,1.48,1.61,1.76,1.93,2.1,2.28,2.47,2.68,2.89,3.11,3.36,3.64,3.93,4.26,4.63,5.03,5.48,5.98,6.53,7.13,7.81,8.53,9.32,10.18,11.1,12.1,13.17,14.29,15.51,16.78,18.13,19.54,21.04,22.6,24.23,25.93,27.71,29.57,31.51,33.53,35.65,37.85,40.18,42.62,45.19,47.91,50.8,53.88,57.17,60.7,64.5,68.62,73.09,77.96,83.28],"FS":[0.71,0.63,0.55,0.49,0.42,0.38,0.35,0.33,0.31,0.31,0.3,0.29,0.29,0.3,0.32,0.34,0.37,0.41,0.44,0.5,0.57,0.63,0.68,0.71,0.73,0.74,0.76,0.79,0.83,0.89,0.96,1.06,1.18,1.3,1.44,1.58,1.71,1.85,2.01,2.19,2.41,2.51,2.64,2.71,2.74,2.93,3.23,3.6,4.02,4.46,4.89,5.31,5.69,6.06,6.39,6.71,7.0,7.29,7.57,7.86,8.18,8.53,8.94,9.41,9.95,10.58,11.3,12.13,13.09,14.17,15.37,16.71,18.19,19.82,21.58,23.5,25.55,27.75,30.1,32.58,35.19,37.94,40.84,43.86,47.02,50.33,53.78,57.4,61.17,65.14,69.31,73.72,78.41,83.4,88.75,94.51,100.74,107.54,114.98,123.16],"FN":[0.71,0.62,0.54,0.48,0.42,0.38,0.35,0.33,0.31,0.3,0.29,0.29,0.29,0.3,0.32,0.33,0.34,0.34,0.36,0.36,0.37,0.38,0.38,0.38,0.38,0.4,0.41,0.42,0.44,0.46,0.5,0.55,0.61,0.67,0.75,0.84,0.92,1.01,1.1,1.18,1.26,1.36,1.41,1.47,1.53,1.59,1.65,1.88,2.13,2.38,2.62,2.83,3.02,3.18,3.32,3.42,3.51,3.6,3.67,3.76,3.87,3.99,4.17,4.39,4.66,5.02,5.45,5.97,6.58,7.3,8.12,9.07,10.11,11.3,12.59,14.01,15.57,17.24,19.03,20.95,22.99,25.16,27.45,29.85,32.39,35.06,37.86,40.8,43.89,47.15,50.59,54.24,58.12,62.25,66.7,71.47,76.62,82.23,88.36,95.07],"from":0}};
+const PLP_PREM_CHARGE = [0.80, 0.55, 0.50, 0.08];   // 1st..4th annual premium, 0% from the 5th
+// Fund management charge sits inside the unit price; AIA's Pro Adventurous portfolio illustration uses 1.50% p.a.
+const PLP_FUND_FEE = 0.015;
+function plpFee(pol){ return PLP_FUND_FEE; }
+function plpRate(table, age, key){
+  const t = PLP_RATES[table]; if(!t) return 0;
+  const arr = t[key] || t.MN; const i = age - t.from;
+  if(i < 0) return arr[0]; if(i >= arr.length) return table==='tda' ? 0 : arr[arr.length-1];
+  return arr[i];
+}
+function plpKey(pol){ return (pol.gender==='F'?'F':'M') + (pol.smoker==='S'?'S':'N'); }
+function plpStartAge(pol){ return Math.max(0, Math.min(70, Math.floor(num(pol.startAge)) || 30)); }
+// Monthly projection to age 100 (maturity). Premiums annual in advance for the chosen number of years.
+// Charges at the start of each month, then growth at (1 + r - fund fee)^(1/12).
+// No Lapse Privilege: first 10 policy years, only while every premium due has been paid.
+function plpProject(pol, rOverride){
+  const SA = num(pol.sumAssured), LCC = num(pol.lccAmount), P = num(pol.premium), N = Math.max(0, Math.floor(num(pol.premiumYears)));
+  const r = (rOverride != null ? rOverride : num(pol.returnPct)/100);
+  const gm = Math.pow(Math.max(0, 1 + r - plpFee(pol)), 1/12);
+  const key = plpKey(pol), start = plpStartAge(pol);
+  const dSA = SA >= 250000 ? 0.92 : SA >= 120000 ? 0.95 : 1;
+  let pv = 0, prem = 0, rows = [], lapse = null;
+  for(let y = 1; start + y - 1 < 100; y++){
+    const age = start + y - 1, paying = y <= N;
+    if(paying){
+      const pc = y <= 4 ? PLP_PREM_CHARGE[y-1] : 0;
+      pv += P*(1-pc) + (y >= 10 ? 0.02*P : 0); prem += P;
+    }
+    const nlp = y <= 10 && N >= y;            // premiums paid up to date within first 10 years
+    const d1 = y === 1 ? 0.5 : 1;
+    let chg = 0, lccChg = 0;
+    for(let m = 0; m < 12; m++){
+      const gap = Math.max(0, SA - pv);
+      let c = 5;                                                     // policy fee
+      c += plpRate('base', age, key)/12000 * gap * d1 * dSA;         // death cover
+      if(pol.tca) c += plpRate('tca', age, key)/12000 * gap * d1;   // major CI, accelerates death cover
+      if(pol.tpd !== false && age < 70) c += plpRate('tda', age, key)/12000 * gap * d1;
+      let lc = 0;
+      if(LCC > 0){ lc = plpRate('lcc', age, key)/12000 * LCC * d1; if(pol.relapse) lc += plpRate('rel', age, key)/12000 * LCC * d1; }
+      c += lc; lccChg += lc; chg += c;
+      pv -= c;
+      if(pv <= 0 && !nlp){ lapse = { year: y, age: start + y, month: m + 1 }; pv = 0; break; }
+      if(pv > 0) pv *= gm;
+    }
+    const sv = Math.max(0, pv) * (y === 1 ? 0.25 : y === 2 ? 0.5 : 1);
+    rows.push({ year: y, age: start + y, pv: Math.max(0, pv), sv, prem, chg, lccChg });
+    if(lapse) break;
+  }
+  return { rows, lapse, start };
+}
+function plpLapseLabel(p){ return p.lapse ? 'Age ' + p.lapse.age : 'Age 100 (matures)'; }
+
+function ppPlpChart(pol, P){
+  const INK='#173A36',GOLD='#C39B5A',MUT='#8A8274',LINE='#E3D9C6',PINE='#1F4B45',RED='#B4492F';
+  const W=640,H=270,pl=58,pr=16,pt=20,pb=34, iw=W-pl-pr, ih=H-pt-pb;
+  const start=P.start, end=100, rows=P.rows;
+  const maxV=Math.max(1,...rows.map(r=>Math.max(r.pv,r.prem)))*1.12;
+  const X=a=>pl+iw*(a-start)/(end-start), Y=v=>pt+ih-ih*v/maxV;
+  const compact=v=>v>=1e6?'S$'+(v/1e6).toFixed(1)+'M':v>=1e3?'S$'+Math.round(v/1e3)+'k':'S$'+Math.round(v);
+  let g='';
+  for(let k=0;k<=4;k++){ const v=maxV*k/4,y=Y(v); g+=`<line x1="${pl}" y1="${y.toFixed(1)}" x2="${W-pr}" y2="${y.toFixed(1)}" stroke="${LINE}"/><text x="${pl-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${MUT}" font-family="Inter,sans-serif">${compact(v)}</text>`; }
+  let xl=`<text x="${pl-14}" y="${H-12}" text-anchor="end" font-size="10.5" fill="${MUT}" font-family="Inter,sans-serif">Age</text>`;
+  for(let a=Math.ceil(start/10)*10;a<=end;a+=10) xl+=`<text x="${X(a).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="10.5" fill="${MUT}" font-family="Inter,sans-serif">${a}</text>`;
+  const pts=[[X(start),Y(0)]].concat(rows.map(r=>[X(r.age),Y(r.pv)]));
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const area=line+` L${pts[pts.length-1][0].toFixed(1)},${pt+ih} L${pl},${pt+ih} Z`;
+  const prem=[[X(start),Y(0)]].concat(rows.map(r=>[X(r.age),Y(r.prem)])).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const N=Math.floor(num(pol.premiumYears)); let stop='';
+  if(N>0 && start+N<end){ const x=X(start+N); stop=`<line x1="${x.toFixed(1)}" y1="${pt}" x2="${x.toFixed(1)}" y2="${pt+ih}" stroke="${MUT}" stroke-dasharray="2,4" opacity=".7"/><text x="${(x+4).toFixed(1)}" y="${pt+10}" font-size="10" fill="${MUT}" font-family="Inter,sans-serif">Premiums stop (${start+N})</text>`; }
+  let lap='';
+  if(P.lapse){ const x=X(P.lapse.age); lap=`<line x1="${x.toFixed(1)}" y1="${pt}" x2="${x.toFixed(1)}" y2="${pt+ih}" stroke="${RED}" stroke-width="2" stroke-dasharray="5,4"/><rect x="${(x-56).toFixed(1)}" y="${pt+ih-26}" width="112" height="20" rx="10" fill="${RED}"/><text x="${x.toFixed(1)}" y="${pt+ih-12}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Inter,sans-serif">Lapses ~age ${P.lapse.age}</text>`; }
+  return `<svg class="pp-chartsvg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}${xl}${stop}
+    <path d="${area}" fill="${GOLD}" opacity=".13"/><path d="${prem}" fill="none" stroke="${MUT}" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <path d="${line}" fill="none" stroke="${PINE}" stroke-width="3"/>${lap}</svg>`;
+}
+
+function ppPlpSection(pol){
+  const P = plpProject(pol), start = P.start, SA = num(pol.sumAssured), LCC = num(pol.lccAmount), prem = num(pol.premium), N = Math.floor(num(pol.premiumYears));
+  const ret = num(pol.returnPct), retTxt = ret.toFixed(ret%1?1:0)+'%';
+  const cov = [];
+  cov.push(['Death'+(pol.tpd!==false?' &amp; TPD (TPD to age 70)':''), SA]);
+  if(pol.tca) cov.push(['Major-stage critical illness', SA]);
+  if(LCC>0) cov.push(['Early to major critical illness, on top', LCC]);
+  const covRows = cov.map(c=>`<div class="pp-termcov-row"><span>${c[0]}</span><b>${fmt(c[1])}</b></div>`).join('');
+  const lcc = LCC>0 ? `<div class="pp-plp-note">Lifetime Critical Cover pays again after each claim (up to 300% in total, cover resets 12 months later)${pol.relapse?', plus a Relapse Benefit for 5 major illnesses':''}.</div>` : '';
+  const ms = [55,65,75].filter(a=>a>start).map(a=>{ const r=P.rows.find(x=>x.age===a);
+    return r && r.pv>0 ? `<div class="pp-pa3card"><div class="pp-pa3age">At age ${a}</div><div class="pp-pa3val">${fmt(Math.round(r.pv))}</div><div class="pp-pa3meta">Policy value</div></div>`
+                       : `<div class="pp-pa3card pp-plp-gone"><div class="pp-pa3age">At age ${a}</div><div class="pp-pa3val">Lapsed</div><div class="pp-pa3meta">No cover</div></div>`; }).join('');
+  const scen = [0.04,0.06,0.08]; if(scen.indexOf(ret/100)<0) scen.push(ret/100); scen.sort((a,b)=>a-b);
+  const scenHtml = scen.map(r=>{ const p=plpProject(pol,r); const you=Math.abs(r-ret/100)<1e-9;
+    return `<div class="pp-plp-sc ${you?'you':''} ${p.lapse?'bad':'ok'}"><span>${(r*100).toFixed((r*100)%1?1:0)}% p.a.</span><b>${plpLapseLabel(p)}</b></div>`; }).join('');
+  const status = P.lapse ? `<div class="pp-plp-status bad"><span>At ${retTxt} p.a., cover lasts to</span><b>About age ${P.lapse.age}</b></div>`
+                         : `<div class="pp-plp-status ok"><span>At ${retTxt} p.a., cover lasts to</span><b>Age 100, when the plan matures</b></div>`;
+  const lccNow = LCC>0 ? [40,60,80].filter(a=>a>=start).map(a=>`${a}: ${fmt(Math.round(plpRate('lcc',a,plpKey(pol))*LCC/1000))}`).join(' &middot; ') : '';
+  return `<section class="pp-slide pp-policy"><div class="pp-pad pp-plp">
+    <div class="pp-pcol">
+      <div class="pp-kicker pp-reveal" style="--i:0">${esc(pol.type||'Whole life protection · Investment-linked')}</div>
+      <h2 class="pp-reveal" style="--i:1;font-size:clamp(1.8rem,2.8vw,2.5rem);margin:.4rem 0">${esc(pol.name)}</h2>
+      <div class="pp-lead pp-reveal" style="--i:2;margin-top:.1rem">Protection for death and critical illness to age 100, funded by ${N} years of premiums and the growth of your fund.</div>
+      <div class="pp-termcov pp-reveal" style="--i:3">${covRows}</div>
+      ${lcc}
+      <div class="pp-facts pp-reveal" style="--i:4">
+        <div class="pp-fact"><div class="pp-fl">Premium</div><div class="pp-fv">${fmt(prem)} / year for ${N} years <span style="font-size:.8rem;color:var(--pp-muted)">(${fmt(ppMonthly(prem))} / month, ${fmt(prem*N)} in total)</span></div></div>
+        <div class="pp-fact"><div class="pp-fl">Assumed fund return</div><div class="pp-fv">${retTxt} p.a. <span style="font-size:.8rem;color:var(--pp-muted)">before fund fees, not guaranteed</span></div></div>
+      </div>
+    </div>
+    <div class="pp-reveal" style="--i:2">
+      ${status}
+      <div class="pp-pa3cards" style="margin-top:.6rem">${ms}</div>
+      <div class="pp-pa3chart">${ppPlpChart(pol,P)}
+        <div class="pp-pa3legend"><span><i style="background:#1F4B45"></i>Policy value</span><span><i class="dash"></i>Total premiums paid</span></div>
+      </div>
+      <div class="pp-plp-scen"><span class="lab">Same plan, different returns:</span>${scenHtml}</div>
+      <div class="pp-p3fine">Projection after all policy charges: premium charge (80%, 55%, 50%, 8% of the first 4 premiums), S$5 monthly fee, and insurance charges for death and each rider at AIA&rsquo;s current rates for this age${lccNow?'. Lifetime Critical Cover charge a year at age '+lccNow:''}. Fund fee 1.5% p.a. Same method as AIA&rsquo;s policy illustration. Charges are not guaranteed; the policy lapses if its value runs out after the 10-year no-lapse period. Illustration only, not a Benefit Illustration.</div>
+    </div>
+  </div>${ppPolicyFoot()}</section>`;
+}
+
 function blankPolicy(kind){
   // Multiplier ends age is always 65 or 75, Covered-to age is fixed at 100 for this product, and
   // Term is always a 15/20/25-year premium-payment term — all three are dropdowns/locked in the
@@ -4374,6 +4546,7 @@ function blankPolicy(kind){
     // pulled straight from Ben's AIA UCC feature infographic (IMG_2761)
     features:['150 Medical Conditions (73 illnesses)','Ultimate Reset Benefit','Death Benefit','Catastrophic CI Benefit (Enhancer)','Ultimate Relapse Benefit (Enhancer)'],
     premium:'' };
+  if(kind==='plp') return { kind, type:'Whole life protection · Investment-linked', name:'AIA Pro Lifetime Protector (II)', startAge:'', gender:'M', smoker:'N', sumAssured:'200000', lccAmount:'200000', premium:'3600', premiumYears:'20', returnPct:'6', tpd:true, tca:false, relapse:false };
   if(kind==='proachiever') return { kind, type:'Investment-linked plan · Wealth accumulation', name:'AIA Pro Achiever 3.0', freq:'monthly', amount:'500', startAge:'', gender:'M', returnPct:'6', payMode:'keep' };
   if(kind==='protect3') return { kind, type:'Critical Illness · Cancer, Heart Attack, Stroke', name:'AIA Protect 3', planTier:'3', startAge:'', renewal:'yearly', gender:'M', smoker:'NS', premium:'', premiumManual:false };
   if(kind==='term') return { kind, type:'Term Life · Death / TPD', name:'AIA Secure Flexi Term', sumAssured:'', ciLate:'', ciEarly:'', term:'30', startAge:'', premium:'' };
@@ -4772,6 +4945,7 @@ function ppPolicySection(pol, person){
   if(pol.kind==='term') return ppTermSection(pol);
   if(pol.kind==='protect3') return ppProtect3Section(pol);
   if(pol.kind==='proachiever') return ppPa3Section(pol);
+  if(pol.kind==='plp') return ppPlpSection(pol);
   if(pol.kind==='accident') return ppSolitairePaSection(pol);
   return ppBenefitSection(pol, person); // hospital
 }
