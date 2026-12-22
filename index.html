@@ -1407,6 +1407,7 @@ const PRESENTATIONS = [
   { id:'introfp', label:'Introduction to Financial Planning', clientTpl:'tpl-introfp-client', notesTpl:'tpl-introfp-notes' },
   { id:'pwe', label:'AIA Platinum Wealth Elite 2.0', clientTpl:'tpl-pwe-client', notesTpl:'tpl-pwe-notes' },
   { id:'srs', label:'SRS and Tax Planning', clientTpl:'tpl-srs-client', notesTpl:'tpl-srs-notes' },
+  { id:'pre', label:'AIA Platinum Retirement Elite', clientTpl:'tpl-pre-client', notesTpl:'tpl-pre-notes' },
 ];
 // effective pipeline stage: clients ride the pipeline only through an open case
 function effStage(p){ return p.stage==='onboarded' ? (p.activeCase ? p.activeCase.stage : null) : p.stage; }
@@ -13721,6 +13722,666 @@ h1{font-size:1.4rem;font-weight:800;color:#f0f6fc;margin-bottom:6px;}
     <li>Calculator assumptions: tax-resident employee under 55, no bonus, CPF relief at 20% on wages up to the S$8,000 monthly Ordinary Wage ceiling, Earned Income Relief S$1,000; foreigners assumed tax resident with no CPF.</li>
   </ul>
   <p class="cite">Sources: IRAS individual income tax rates (YA 2024 onwards); PwC Worldwide Tax Summaries Singapore (reviewed July 2026); IRAS SRS relief; IRAS CPF Cash Top-up Relief; CPF Board (retirement age and SRS lock-in, CPF Annual Limit); Grant Thornton Budget 2026 summary. Correct as at November 2026.</p>
+</div>
+</body>
+</html>
+</template>
+<template id="tpl-pre-client"><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIA Platinum Retirement Elite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1c2b3a;--bronze:#a3763f;--bronze-soft:#fbf3e6;--teal:#4d7a68;--teal-soft:#e6f0eb;--sky:#4f7fb3;--sky-soft:#e7eef7;--plum:#8a5a8f;--plum-soft:#f2e9f3;--red:#b4492f;--red-soft:#f6e4dd;--cream:#faf7f2;--paper:#fff;--ink:#232323;--muted:#6b6f76;--line:#e4ddd2;
+    --serif:'Source Serif 4',Georgia,serif;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.5}
+  section{max-width:1120px;margin:0 auto;padding:56px 32px}
+  body.m-srs .cash-only{display:none!important} body.m-cash .srs-only{display:none!important}
+  .modebar{position:sticky;top:0;z-index:20;background:rgba(250,247,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .modebar .in{max-width:1120px;margin:0 auto;padding:10px 32px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .modebar .nm{font-family:var(--serif);font-weight:600;color:var(--navy);font-size:16px}
+  .mseg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:4px}
+  .mseg button{border:none;background:transparent;font:600 13px var(--sans);color:var(--muted);padding:8px 18px;border-radius:30px;cursor:pointer}
+  .mseg button.on{background:var(--navy);color:#fff}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+  .step{display:inline-flex;align-items:center;gap:8px}
+  .step i{font-style:normal;background:var(--bronze);color:#fff;border-radius:20px;padding:2px 10px;letter-spacing:.05em}
+  h1,h2,h3{font-family:var(--serif);color:var(--navy);font-weight:600;margin:0}
+  h1{font-size:clamp(36px,5.2vw,60px);line-height:1.05;margin:12px 0 14px}
+  h2{font-size:clamp(26px,3.2vw,38px);line-height:1.15;margin:8px 0 10px}
+  h3{font-size:18px}
+  .lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0}
+  .hero{padding-top:60px}
+  .grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .card p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px}
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px}
+  .flow .fs{background:var(--paper);border:1px solid var(--line);padding:22px}
+  .flow .fs:first-child{border-radius:18px 0 0 18px}.flow .fs:last-child{border-radius:0 18px 18px 0}
+  .flow .fs .n{font-family:var(--serif);font-size:44px;color:var(--bronze);line-height:1}
+  .flow .fs h3{margin-top:6px}.flow .fs p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  .calc{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;grid-template-columns:300px 1fr;gap:28px;margin-top:22px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin-bottom:6px}
+  .field input[type=number],.field select{width:100%;font:600 18px var(--serif);color:var(--navy);border:none;border-bottom:2px solid var(--line);background:transparent;padding:4px 2px;outline:none}
+  .field input:focus{border-bottom-color:var(--bronze)}
+  .field .row{display:flex;align-items:baseline;gap:8px}.field .row span{color:var(--muted);font-size:14px}
+  .field input[type=range]{width:100%;accent-color:var(--bronze)}
+  .rv{display:flex;justify-content:space-between;align-items:baseline}.rv b{font-family:var(--serif);font-size:20px;color:var(--navy)}
+  .seg{display:flex;background:#f3efe8;border-radius:10px;padding:3px}
+  .seg button{flex:1;border:none;background:transparent;font:600 12.5px var(--sans);color:var(--muted);padding:8px 4px;border-radius:8px;cursor:pointer}
+  .seg button.on{background:var(--paper);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px}
+  .warn{font-size:12px;color:var(--red);margin-top:4px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{border-radius:14px;padding:14px 16px}
+  .stat .l{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .stat .v{font-family:var(--serif);font-size:27px;line-height:1.15;color:var(--navy);margin-top:2px}
+  .stat .s{font-size:12px;color:var(--muted)}
+  .s1{background:#f3efe8}.s1 .l{color:var(--muted)}
+  .s2{background:var(--bronze-soft)}.s2 .l{color:var(--bronze)}
+  .s3{background:var(--teal-soft)}.s3 .l{color:var(--teal)}
+  .s4{background:var(--sky-soft)}.s4 .l{color:var(--sky)}
+  .taxvs{margin-top:18px}
+  .tvrow{display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;margin:10px 0}
+  .tvrow .l{font-weight:700;color:var(--navy);font-size:14px}
+  .tvbar{height:30px;background:#f3efe8;border-radius:8px;overflow:hidden}.tvbar i{display:block;height:100%;border-radius:8px}
+  .tvrow b{font-family:var(--serif);font-size:20px;color:var(--navy);text-align:right}
+  .bands{display:flex;gap:3px;margin-top:8px}
+  .bands div{flex:1;text-align:center;font-size:10.5px;padding:6px 0;border-radius:6px;background:#f3efe8;color:var(--muted)}
+  .bands div.on{background:var(--bronze);color:#fff;font-weight:700}
+  .wd{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  .wbox{border-radius:18px;padding:22px}
+  .wbox.bad{background:var(--red-soft);border:1px solid #efc9bd}.wbox.good{background:var(--teal-soft);border:1px solid #cfe0d7}
+  .wbox h3{font-size:17px}.wbox ul{margin:10px 0 0;padding-left:18px;font-size:14px}.wbox li{margin:4px 0}
+  .half{display:flex;height:44px;border-radius:10px;overflow:hidden;margin-top:14px;font-size:12.5px;font-weight:700;color:#fff}
+  .half div{display:flex;align-items:center;justify-content:center}
+  .agebox{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:16px}
+  .ageband{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .ab{border-radius:12px;padding:12px 14px;background:#f3efe8;border:2px solid transparent}
+  .ab.on{background:var(--bronze-soft);border-color:var(--bronze)}
+  .ab .w{font-size:12px;color:var(--muted)}.ab .a{font-family:var(--serif);font-size:30px;color:var(--navy);line-height:1.1}
+  .ageres{border-radius:16px;background:var(--navy);color:#f4f1ea;padding:18px 20px}
+  .ageres .big{font-family:var(--serif);font-size:44px;color:#fff;line-height:1}
+  .ageres .sel{display:flex;gap:8px;margin:10px 0 12px}
+  .ageres select{font:600 15px var(--sans);padding:6px 8px;border-radius:8px;border:none}
+  table.opt{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:20px;font-size:14px}
+  table.opt th{background:var(--navy);color:#fff;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:11px 12px;text-align:left;font-weight:600}
+  table.opt td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+  table.opt tr.hl td{background:var(--bronze-soft)}
+  table.opt td:first-child{font-weight:700;color:var(--navy)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .pay2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .pcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;border-top:5px solid var(--bronze)}
+  .pcard.p2{border-top-color:var(--sky)}.pcard.p3{border-top-color:var(--teal)}
+  .pcard .t{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .pcard .n{font-family:var(--serif);font-size:26px;color:var(--navy);margin:6px 0 8px}
+  .pcard .row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-top:1px solid var(--line);padding:7px 0}
+  .pcard .row b{color:var(--navy);text-align:right}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:3px 10px;background:var(--teal);color:#fff;margin-left:6px;vertical-align:middle;font-family:var(--sans)}
+  .tl{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:22px}
+  .tlbar{display:flex;height:56px;border-radius:12px;overflow:hidden;font-size:13px;font-weight:700;color:#fff}
+  .tlbar div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:0 6px}
+  .tlbar div small{font-weight:500;opacity:.9;font-size:11.5px}
+  .pus{position:relative;height:34px;margin-top:6px}
+  .pus span{position:absolute;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--bronze);text-align:center;white-space:nowrap}
+  .pus span:before{content:"\2605";display:block;font-size:14px}
+  .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .choice{background:var(--cream);border-radius:14px;padding:14px 16px}
+  .choice .q{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bronze)}
+  .choice .a{font-family:var(--serif);font-size:19px;color:var(--navy);margin-top:4px}
+  .choice .d{font-size:12.5px;color:var(--muted)}
+  .chartbox{border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;margin-top:12px;position:relative}
+  svg.ch{width:100%;height:auto;display:block;cursor:crosshair}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin:2px 2px 6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .tt{position:absolute;pointer-events:none;background:var(--navy);color:#f4f1ea;padding:10px 13px;border-radius:9px;font-size:12.5px;line-height:1.65;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+  .tt.on{opacity:1}.tt b{font-family:var(--serif);font-size:14px}.tt .g{color:#b9dcc9;font-weight:700}
+  .callout{margin-top:14px;background:var(--navy);color:#f4f1ea;border-radius:14px;padding:14px 18px;font-size:15px}
+  .callout b{color:#fff;font-family:var(--serif);font-size:18px}
+  table.yb{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+  table.yb th{text-align:right;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--navy)}
+  table.yb td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+  table.yb th:first-child,table.yb td:first-child{text-align:left}
+  table.yb tr.tot td{font-weight:700;color:var(--navy);border-top:2px solid var(--navy)}
+  table.yb tr.ret td{background:var(--teal-soft);font-weight:700;color:var(--teal)}
+  .recap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+  .rc{border-radius:18px;padding:22px;color:#fff}
+  .rc .big{font-family:var(--serif);font-size:30px;line-height:1.1;margin:8px 0 4px}
+  .rc .w{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+  .rc .d{font-size:13.5px;opacity:.92}
+  .r1{background:linear-gradient(135deg,#a3763f,#c99a5f)}.r2{background:linear-gradient(135deg,#4f7fb3,#6f9bc9)}.r3{background:linear-gradient(135deg,#4d7a68,#6f9a87)}.r4{background:linear-gradient(135deg,#8a5a8f,#a97bae)}
+  .sbars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:22px}
+  .sbars div{flex:1;border-radius:5px 5px 0 0;background:var(--red);position:relative;min-height:3px}
+  .sbars div.zero{background:var(--teal)}
+  .sbars div i{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:700;color:var(--navy)}
+  .sbars div span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .fine{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:24px}
+  @media(max-width:900px){.g2,.g3,.g4,.flow,.calc,.wd,.pay2,.choices,.recap,.stats,.agebox{grid-template-columns:1fr}.flow .fs{border-radius:18px!important;margin-bottom:8px}.tvrow{grid-template-columns:100px 1fr 90px}.ageband{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="m-srs">
+
+<div class="modebar"><div class="in"><div class="nm">AIA Platinum Retirement Elite</div>
+  <div class="mseg" id="modeSeg"><button data-mode="srs" class="on">SRS (tax saving)</button><button data-mode="cash">Cash</button></div></div></div>
+
+<!-- HERO -->
+<section class="hero srs-only">
+  <div class="kicker">Retirement planning with SRS</div>
+  <h1>Pay less tax today.<br>Collect an income later.</h1>
+  <p class="lede">A simple three-step plan: put money into SRS to cut this year&rsquo;s tax, put that money to work, then draw it back as a monthly income when you retire.</p>
+  <div class="flow">
+    <div class="fs"><div class="n">1</div><h3>Save tax now</h3><p>Every dollar into SRS comes off your taxable income, up to S$15,300 a year.</p></div>
+    <div class="fs"><div class="n">2</div><h3>Let it grow</h3><p>Instead of sitting in an SRS account earning almost nothing, it is invested for you.</p></div>
+    <div class="fs"><div class="n">3</div><h3>Get paid monthly</h3><p>From your SRS retirement age, it pays you every month for the years you choose.</p></div>
+  </div>
+</section>
+<section class="hero cash-only">
+  <div class="kicker">Retirement planning</div>
+  <h1>Build it now.<br>Get paid every month later.</h1>
+  <p class="lede">AIA Platinum Retirement Elite grows your money until the retirement age you choose, then pays it back to you as a monthly income for the years you choose.</p>
+  <div class="flow">
+    <div class="fs"><div class="n">1</div><h3>Put in</h3><p>One single premium, or 5 yearly premiums from S$6,000 a year.</p></div>
+    <div class="fs"><div class="n">2</div><h3>Let it grow</h3><p>Invested until your retirement age, with Power-up Bonuses from year 10.</p></div>
+    <div class="fs"><div class="n">3</div><h3>Get paid monthly</h3><p>A monthly income from age 50 to 75, for at least 10 years.</p></div>
+  </div>
+</section>
+
+<!-- STEP 1 TAX -->
+<section class="srs-only">
+  <div class="kicker step"><i>Step 1</i> Save tax now</div>
+  <h2>How much tax could SRS save you this year?</h2>
+  <p class="lede">The Supplementary Retirement Scheme (SRS) is a government scheme. What you put in is taken off your taxable income, so you save at your highest tax rate.</p>
+  <div class="calc">
+    <div>
+      <div class="field"><label>Your yearly taxable income</label><div class="row"><span>S$</span><input type="number" id="tInc" value="150000" step="5000" min="0"></div><div class="note">After other reliefs (CPF, earned income, etc.)</div></div>
+      <div class="field"><label>You are a</label><div class="seg" id="tRes"><button data-c="15300" class="on">Citizen / PR</button><button data-c="35700">Foreigner</button></div></div>
+      <div class="field"><div class="rv"><label style="margin:0">Put into SRS this year</label><b id="tSrsV"></b></div><input type="range" id="tSrs" min="0" max="15300" step="100" value="15300"><div class="note" id="tCapNote"></div></div>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat s1"><div class="l">Tax without SRS</div><div class="v" id="tA"></div></div>
+        <div class="stat s2"><div class="l">Tax with SRS</div><div class="v" id="tB"></div></div>
+        <div class="stat s3"><div class="l">You save</div><div class="v" id="tS"></div><div class="s" id="tSs"></div></div>
+      </div>
+      <div class="taxvs">
+        <div class="tvrow"><div class="l">Without SRS</div><div class="tvbar"><i id="bA" style="background:#b8a58a"></i></div><b id="bAv"></b></div>
+        <div class="tvrow"><div class="l">With SRS</div><div class="tvbar"><i id="bB" style="background:var(--teal)"></i></div><b id="bBv"></b></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin-top:18px">Your top tax rate</div>
+      <div class="bands" id="bands"></div>
+      <div class="callout" id="tCall"></div>
+    </div>
+  </div>
+  <p class="fine">Singapore resident tax rates from Year of Assessment 2024 onward (0% to 24%). Contribute by 31 December to claim relief in the following year&rsquo;s tax. Total personal reliefs are capped at S$80,000 a year. Illustration only; your actual tax depends on your full tax position.</p>
+</section>
+
+<!-- STEP 2 IDLE -->
+<section class="srs-only">
+  <div class="kicker step"><i>Step 2</i> Don&rsquo;t let it sit idle</div>
+  <h2>SRS saves you tax once. Then the money just sits there.</h2>
+  <p class="lede">Money left as cash in an SRS account earns about 0.05% a year. To build a retirement income, it needs to be invested. Hover over any year to see the difference.</p>
+  <div class="chartbox" id="idleBox" style="background:var(--paper);padding:16px">
+    <div class="legend"><span><i style="background:#c9b79c"></i>Left as cash in SRS (0.05%)</span><span><i style="background:var(--teal)"></i>Invested at 4% a year</span></div>
+    <svg class="ch" id="idleChart" viewBox="0 0 900 260"></svg>
+    <div class="tt" id="tt2"></div>
+    <p class="note" id="idleNote"></p>
+  </div>
+</section>
+
+<!-- STEP 3 WITHDRAW + AGE -->
+<section class="srs-only">
+  <div class="kicker step"><i>Step 3</i> Take it out the smart way</div>
+  <h2>At retirement, only half of what you take out is taxed</h2>
+  <div class="wd">
+    <div class="wbox bad"><h3>Before your SRS retirement age</h3><ul><li>The full amount you withdraw is taxed</li><li>Plus a 5% penalty</li></ul>
+      <div class="half"><div style="width:100%;background:var(--red)">100% taxed + 5% penalty</div></div></div>
+    <div class="wbox good"><h3>From your SRS retirement age</h3><ul><li>Only 50% of each withdrawal is taxed</li><li>Spread it over up to 10 years</li><li>Take out up to S$40,000 a year: only S$20,000 is taxable, which is S$0 tax if you have no other income</li></ul>
+      <div class="half"><div style="width:50%;background:var(--teal)">50% tax-free</div><div style="width:50%;background:#8fb3a2">50% taxable</div></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Your SRS retirement age is fixed by your first contribution</h3>
+    <p>It is the statutory retirement age on the date you make your first SRS contribution. Later increases do not change it.</p>
+    <div class="agebox">
+      <div>
+        <div class="ageband">
+          <div class="ab" data-a="62"><div class="w">First contribution before 1 Jul 2022</div><div class="a">62</div></div>
+          <div class="ab" data-a="63"><div class="w">1 Jul 2022 to 30 Jun 2026</div><div class="a">63</div></div>
+          <div class="ab" data-a="64"><div class="w">From 1 Jul 2026</div><div class="a">64</div></div>
+        </div>
+      </div>
+      <div class="ageres">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8">First SRS contribution</div>
+        <div class="sel"><select id="fcM"></select><select id="fcY"></select></div>
+        <div style="font-size:13px;opacity:.85">Penalty-free withdrawals from age</div>
+        <div class="big" id="srsAge">64</div>
+        <div style="font-size:12.5px;opacity:.85;margin-top:6px" id="srsAgeTxt"></div>
+      </div>
+    </div>
+  </div>
+  <p class="fine">Withdrawals can be spread over 10 years from the first penalty-free withdrawal. The statutory retirement age is set to rise further in future; a first contribution made after that change locks in the new age. Source: IRAS and MOM.</p>
+</section>
+
+<!-- OPTIONS (SRS) -->
+<section class="srs-only">
+  <div class="kicker">So where should your SRS money go?</div>
+  <h2>Your options, side by side</h2>
+  <table class="opt">
+    <tr><th>Option</th><th>What you get</th><th>Effort</th><th>Built for income?</th></tr>
+    <tr><td><span class="dot" style="background:#c9b79c"></span>Leave as cash</td><td>About 0.05% a year</td><td>None</td><td>No</td></tr>
+    <tr><td><span class="dot" style="background:#9a8f80"></span>T-bills, bonds, fixed deposits</td><td>Low, steady interest</td><td>Roll over every few months</td><td>No, you plan the withdrawals</td></tr>
+    <tr><td><span class="dot" style="background:var(--sky)"></span>Stocks, ETFs, unit trusts</td><td>Growth, but ups and downs</td><td>You pick, watch and sell</td><td>No, you decide what to sell and when</td></tr>
+    <tr class="hl"><td><span class="dot" style="background:var(--bronze)"></span>AIA Platinum Retirement Elite</td><td>Invested for growth, plus Power-up Bonuses</td><td>Set once</td><td><b>Yes: a monthly income from your retirement age</b></td></tr>
+  </table>
+</section>
+
+<!-- MEET THE PLAN -->
+<section>
+  <div class="kicker srs-only">Introducing</div><div class="kicker cash-only">How it works</div>
+  <h2>AIA Platinum Retirement Elite</h2>
+  <p class="lede">A retirement plan that grows your money first, then turns it into a monthly income. You decide when the income starts, how long it lasts, and whether it rises each year.</p>
+  <div class="tl">
+    <div class="tlbar" id="tlbar"></div>
+    <div class="pus" id="pus"></div>
+    <div class="choices">
+      <div class="choice"><div class="q">When it starts</div><div class="a">Age 50 to 75</div><div class="d">Your Target Retirement Age. If you join at 66 to 75 (single premium), age 76 to 85.</div></div>
+      <div class="choice"><div class="q">How long it pays</div><div class="a">10 years or more</div><div class="d">Your Target Payout Period: at least 10 years, up to age 100.</div></div>
+      <div class="choice"><div class="q">Rising income</div><div class="a">0% to 5% a year</div><div class="d">Stepped-up Income Option, to keep pace with rising costs.</div></div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    <div class="card"><div class="ic" style="background:var(--bronze-soft)">&#11088;</div><h3>Power-up Bonus</h3><p class="srs-only">Added at the end of year 10, then every 5 years: 2.5% of your single premium.</p><p class="cash-only">Added at the end of year 10, then every 5 years: 2.5% of a single premium, or 12.5% of a yearly premium.</p></div>
+    <div class="card"><div class="ic" style="background:var(--teal-soft)">&#128176;</div><h3>Monthly income</h3><p>Paid from your policy value every month, for as long as you chose, and beyond if value remains.</p></div>
+    <div class="card"><div class="ic" style="background:var(--sky-soft)">&#128737;&#65039;</div><h3>Protection</h3><p>105% of the policy value on death or terminal illness. Extra accidental death cover in the first 5 years.</p></div>
+    <div class="card srs-only"><div class="ic" style="background:var(--plum-soft)">&#129534;</div><h3>Made for SRS</h3><p>Paid straight from your SRS account as a single premium in S$, up to S$15,300 each year.</p></div>
+    <div class="card cash-only"><div class="ic" style="background:var(--plum-soft)">&#128181;</div><h3>S$ or US$</h3><p>Pay in cash in either currency.</p></div>
+  </div>
+</section>
+
+<!-- HOW TO PAY -->
+<section class="srs-only">
+  <div class="kicker">How it works with SRS</div>
+  <h2>One single premium from your SRS, each year</h2>
+  <div class="pay2" style="grid-template-columns:1.3fr 1fr">
+    <div class="pcard"><div class="t">SRS single premium</div><div class="n">Up to S$15,300 a year <span class="tag">Tax saving</span></div>
+      <div class="row"><span>Pay with</span><b>Your SRS funds (S$)</b></div><div class="row"><span>Premium charge</span><b>5%, one time</b></div><div class="row"><span>Yearly charge, years 1 to 5</span><b>0.5% of value</b></div><div class="row"><span>Power-up Bonus</span><b>2.5% of premium, at year 10 and every 5 years</b></div><div class="row"><span>Income starts</span><b>From your SRS retirement age</b></div></div>
+    <div class="card" style="background:var(--teal-soft);border-color:#cfe0d7"><h3>The yearly routine</h3>
+      <p style="color:var(--ink)">1. Put S$15,300 into SRS before 31 Dec and save tax.<br>2. Use it to start that year&rsquo;s single premium.<br>3. Repeat each year you want the tax saving.<br>4. From your SRS retirement age, every policy pays you monthly.</p></div>
+  </div>
+</section>
+<section class="cash-only">
+  <div class="kicker">Two ways to start</div>
+  <h2>Pay once, or over 5 years</h2>
+  <div class="pay2">
+    <div class="pcard p2"><div class="t">Option A</div><div class="n">Single premium</div>
+      <div class="row"><span>Pay with</span><b>Cash, S$ or US$</b></div><div class="row"><span>Premium charge</span><b>5%, one time</b></div><div class="row"><span>Yearly charge, years 1 to 5</span><b>0.5% of value</b></div><div class="row"><span>Power-up Bonus</span><b>2.5% of premium, at year 10 and every 5 years</b></div><div class="row"><span>Joining age</span><b>Up to 75</b></div><div class="row"><span>Best for</span><b>A lump sum you want to turn into income</b></div></div>
+    <div class="pcard p3"><div class="t">Option B</div><div class="n">5 yearly premiums</div>
+      <div class="row"><span>Pay with</span><b>Cash, from S$6,000 a year</b></div><div class="row"><span>Premium charge</span><b>30%, 20%, 10%, then 0%</b></div><div class="row"><span>Yearly charge, years 1 to 5</span><b>2.5% of value</b></div><div class="row"><span>Power-up Bonus</span><b>12.5% of yearly premium, at year 10 and every 5 years</b></div><div class="row"><span>Joining age</span><b>Up to 65</b></div><div class="row"><span>Best for</span><b>Building up from your regular income</b></div></div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator">
+  <div class="kicker srs-only">Your 10-year SRS plan</div><div class="kicker cash-only">Your numbers</div>
+  <h2 class="srs-only">Put S$15,300 into SRS each year. Here&rsquo;s what you get.</h2>
+  <h2 class="cash-only">What your monthly income could look like</h2>
+  <div class="calc">
+    <div>
+      <div class="field cash-only"><label>How you pay</label><div class="seg" id="iMode"><button data-m="cash1" class="on">Single premium</button><button data-m="cash5">5 years</button></div></div>
+      <div class="field"><label>Age today</label><input type="number" id="iAge" value="35" min="0" max="75"></div>
+      <div class="field srs-only"><label>Yearly taxable income</label><div class="row"><span>S$</span><input type="number" id="iInc" value="150000" step="5000" min="0"></div></div>
+      <div class="field"><label id="iPremL">Premium</label><div class="row"><span>S$</span><input type="number" id="iPrem" value="15300" step="100" min="0"></div><div class="warn" id="iPremW"></div></div>
+      <div class="field srs-only"><div class="rv"><label style="margin:0">Every year for</label><b id="iRepV"></b></div><input type="range" id="iRep" min="1" max="20" step="1" value="10"></div>
+      <div class="field"><div class="rv"><label style="margin:0">Income starts at age</label><b id="iRetV"></b></div><input type="range" id="iRet" min="50" max="75" step="1" value="64"><div class="note srs-only" id="iRetN"></div></div>
+      <div class="field"><div class="rv"><label style="margin:0">Pay me for</label><b id="iYrsV"></b></div><input type="range" id="iYrs" min="10" max="40" step="1" value="10"><div class="note" id="iYrsN"></div></div>
+      <div class="field"><div class="rv"><label style="margin:0">Income rises each year by</label><b id="iStepV"></b></div><input type="range" id="iStep" min="0" max="5" step="1" value="0"></div>
+      <div class="field"><label>Assumed return a year (after fund charges)</label><div class="seg" id="iR"><button data-r="0.03">3%</button><button data-r="0.04" class="on">4%</button><button data-r="0.05">5%</button><button data-r="0.06">6%</button><button data-r="0.07">7%</button></div></div>
+    </div>
+    <div>
+      <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+        <div class="stat s2"><div class="l">You put in</div><div class="v" id="oIn"></div><div class="s" id="oInS"></div></div>
+        <div class="stat s4 srs-only"><div class="l">Tax you save</div><div class="v" id="oTax"></div><div class="s" id="oTaxS"></div></div>
+        <div class="stat s1"><div class="l">Value at retirement</div><div class="v" id="oPv"></div><div class="s" id="oPvS"></div></div>
+        <div class="stat s3"><div class="l">Monthly income</div><div class="v" id="oInc"></div><div class="s" id="oIncS"></div></div>
+        <div class="stat s1 cash-only"><div class="l">Total income received</div><div class="v" id="oTot2"></div><div class="s" id="oTot2S"></div></div>
+      </div>
+      <div class="chartbox" id="pBox">
+        <div class="legend"><span><i style="background:#9dbbdc"></i>Policy value</span><span><i style="background:var(--teal)"></i>Income paid that year</span><span><i style="background:var(--bronze)"></i>&#9733; Power-up Bonus</span></div>
+        <svg class="ch" id="pChart" viewBox="0 0 760 300"></svg>
+        <div class="tt" id="tt"></div>
+      </div>
+      <div class="callout" id="oCall"></div>
+      <div class="srs-only"><table class="yb" id="ybTable"></table></div>
+    </div>
+  </div>
+  <p class="fine">For discussion only, not a Policy Illustration. Figures use the charges in the AIA Platinum Retirement Elite product summary (version 3.0): premium charge, supplementary charge in years 1 to 5 and Power-up Bonus. The assumed return is after fund management charges and is not guaranteed. The monthly income is set so the policy value lasts the chosen payout period at that return; if returns are lower, the income or payout period will be lower. Tax saved assumes the same taxable income every year at today&rsquo;s tax rates. Your AIA Policy Illustration will show the official figures.</p>
+</section>
+
+<!-- RECAP -->
+<section>
+  <div class="kicker">What it does for you</div>
+  <h2>One decision, four results</h2>
+  <div class="recap" id="recap"></div>
+</section>
+
+<!-- GOOD TO KNOW -->
+<section>
+  <div class="kicker">Good to know</div>
+  <h2>Before you decide</h2>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card"><h3>Built for the long run</h3><p>Surrendering in the first 10 years has a charge. For a single premium it starts at 12% of the value and falls to 0% from year 11.</p>
+      <div class="sbars" id="sbars"></div><div style="height:22px"></div></div>
+    <div class="card"><h3>The income is not guaranteed</h3><p>This is an investment-linked plan. The monthly income is paid from your policy value, which moves with the funds. If returns are lower, the income or the payout period may be lower.</p>
+      <h3 style="margin-top:16px">Taking money out early</h3><p>Partial withdrawals in the first 10 years have a charge and reduce your Power-up Bonus and future income.</p>
+      <h3 style="margin-top:16px" class="srs-only">SRS rules apply</h3><p class="srs-only">Income from an SRS policy follows SRS rules, including the 50% tax concession and the 10-year withdrawal period.</p>
+      <h3 style="margin-top:16px" class="cash-only">5-year premiums</h3><p class="cash-only">Missing a premium puts the plan on premium holiday with a charge until all 5 premiums are paid.</p></div>
+  </div>
+  <p class="fine">AIA Platinum Retirement Elite is an investment-linked policy (ILP) issued by AIA Singapore Private Limited (Reg. No. 201106386R). Investments are subject to investment risks including the possible loss of the principal amount invested. Past performance is not indicative of future performance. Please read the product summary, product highlights sheet and your Policy Illustration before deciding. This is not tax advice; please consult a tax professional for your situation.</p>
+</section>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function money(n){ return 'S$'+Math.round(n).toLocaleString('en-US'); }
+  function k(n){ return Math.abs(n)>=1e6?'S$'+(n/1e6).toFixed(2)+'M':'S$'+Math.round(n/1000)+'k'; }
+  function pct(r){ return (r*100).toFixed(1).replace(/\.0$/,'')+'%'; }
+  function segVal(id,attr){ var b=$(id).querySelector('button.on'); return b?b.getAttribute(attr):null; }
+  function segWire(id,cb){ $(id).addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; [].forEach.call($(id).querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);}); cb(b); }); }
+  var MODE='srs';
+
+  // ---------- Singapore resident tax, YA2024 onward ----------
+  var BANDS=[[20000,0],[10000,.02],[10000,.035],[40000,.07],[40000,.115],[40000,.15],[40000,.18],[40000,.19],[40000,.195],[40000,.20],[180000,.22],[500000,.23],[Infinity,.24]];
+  function tax(ci){ var t=0,rest=Math.max(0,ci); for(var i=0;i<BANDS.length&&rest>0;i++){ var s=Math.min(rest,BANDS[i][0]); t+=s*BANDS[i][1]; rest-=s; } return t; }
+  function topRate(ci){ var acc=0; for(var i=0;i<BANDS.length;i++){ acc+=BANDS[i][0]; if(ci<=acc) return BANDS[i][1]; } return .24; }
+  var LBL=['0%','2%','3.5%','7%','11.5%','15%','18%','19%','19.5%','20%','22%','23%','24%'];
+  function cap(){ return +segVal('tRes','data-c'); }
+  function renderTax(){
+    var c=cap(), r=$('tSrs'); r.max=c; if(+r.value>c) r.value=c;
+    var inc=Math.max(0,+$('tInc').value||0), srs=Math.min(+r.value, inc);
+    var a=tax(inc), b=tax(inc-srs), sv=a-b;
+    $('tSrsV').textContent=money(srs); $('tCapNote').textContent='Yearly limit: '+money(c);
+    $('tA').textContent=money(a); $('tB').textContent=money(b); $('tS').textContent=money(sv);
+    $('tSs').textContent=srs?'that is '+pct(sv/srs)+' of what you put in':'';
+    var mx=Math.max(a,1); $('bA').style.width=(a/mx*100)+'%'; $('bB').style.width=(b/mx*100)+'%'; $('bAv').textContent=money(a); $('bBv').textContent=money(b);
+    var tr=topRate(inc); $('bands').innerHTML=LBL.map(function(l,i){ return '<div class="'+(BANDS[i][1]===tr?'on':'')+'">'+l+'</div>'; }).join('');
+    $('tCall').innerHTML=srs?'Put in <b>'+money(srs)+'</b>, save <b>'+money(sv)+'</b> in tax this year. Every year you do it, you save again.':'Move the slider to see your saving.';
+  }
+
+  // ---------- Step 2: idle chart with hover ----------
+  var IDLE=null;
+  function renderIdle(){
+    var W=900,H=260,pl=60,pr=20,pt=16,pb=30,iw=W-pl-pr,ih=H-pt-pb,N=15,a=[],b=[],ca=0,cb=0,put=0,pu=[];
+    for(var y=1;y<=N;y++){ ca=(ca+15300)*1.0005; cb=(cb+15300)*1.04; put+=15300; a.push(ca); b.push(cb); pu.push(put); }
+    var mx=Math.ceil(b[N-1]/50000)*50000, bw=iw/N, s='';
+    for(var v=0;v<=mx;v+=mx/4){ var y0=pt+ih-ih*v/mx; s+='<line x1="'+pl+'" y1="'+y0+'" x2="'+(W-pr)+'" y2="'+y0+'" stroke="#eee6da"/><text x="'+(pl-8)+'" y="'+(y0+4)+'" text-anchor="end" font-size="11" fill="#6b6f76" font-family="Inter">'+k(v)+'</text>'; }
+    s+='<rect id="idleHi" x="0" y="'+pt+'" width="'+bw+'" height="'+ih+'" fill="#a3763f" opacity="0"/>';
+    for(var i=0;i<N;i++){ var x=pl+bw*i+bw*0.15, w=bw*0.33;
+      s+='<rect x="'+x+'" y="'+(pt+ih-ih*a[i]/mx)+'" width="'+w+'" height="'+(ih*a[i]/mx)+'" fill="#c9b79c" rx="2"/>';
+      s+='<rect x="'+(x+w+2)+'" y="'+(pt+ih-ih*b[i]/mx)+'" width="'+w+'" height="'+(ih*b[i]/mx)+'" fill="#4d7a68" rx="2"/>';
+      s+='<text x="'+(pl+bw*i+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#1c2b3a" font-family="Inter">'+(i+1)+'</text>'; }
+    s+='<text x="'+(W-pr)+'" y="'+(H-10)+'" text-anchor="end" font-size="10.5" fill="#6b6f76" font-family="Inter"></text>';
+    s+='<text x="'+(pl+bw*(N-1)+bw/2)+'" y="'+(pt+ih-ih*b[N-1]/mx-6)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#4d7a68" font-family="Inter">'+k(b[N-1])+'</text>';
+    $('idleChart').innerHTML=s; IDLE={a:a,b:b,pu:pu,pl:pl,bw:bw,W:W,pt:pt,ih:ih};
+    $('idleNote').textContent='Year 1 to 15 shown along the bottom. S$15,300 a year for 15 years: left as cash, about '+money(a[N-1])+'; invested at 4% a year, about '+money(b[N-1])+', which is '+money(b[N-1]-a[N-1])+' more. Illustrative returns, not guaranteed.';
+  }
+  $('idleChart').addEventListener('mousemove',function(e){ if(!IDLE) return; var r=$('idleChart').getBoundingClientRect(), x=(e.clientX-r.left)*IDLE.W/r.width, i=Math.floor((x-IDLE.pl)/IDLE.bw), tt=$('tt2'), hi=$('idleHi');
+    if(i<0||i>=IDLE.a.length){ tt.classList.remove('on'); hi.setAttribute('opacity','0'); return; }
+    hi.setAttribute('x',IDLE.pl+IDLE.bw*i); hi.setAttribute('opacity','.08');
+    tt.innerHTML='<b>Year '+(i+1)+'</b><br>You have put in: '+money(IDLE.pu[i])+'<br>Left as cash in SRS: '+money(IDLE.a[i])+'<br>Invested at 4%: '+money(IDLE.b[i])+'<br><span class="g">Difference: +'+money(IDLE.b[i]-IDLE.a[i])+'</span>';
+    tt.classList.add('on'); var b=$('idleBox').getBoundingClientRect(), l=e.clientX-b.left+14; if(l+230>b.width) l=e.clientX-b.left-240; tt.style.left=l+'px'; tt.style.top=(e.clientY-b.top-20)+'px'; });
+  $('idleChart').addEventListener('mouseleave',function(){ $('tt2').classList.remove('on'); $('idleHi').setAttribute('opacity','0'); });
+
+  // ---------- SRS retirement age lookup ----------
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function srsAge(y,m){ var d=y*12+(m-1); if(d<2022*12+6) return 62; if(d<2026*12+6) return 63; return 64; }
+  function fillSel(){ $('fcM').innerHTML=MON.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>';}).join('');
+    var ys=''; for(var y=1995;y<=2035;y++) ys+='<option value="'+y+'">'+y+'</option>'; $('fcY').innerHTML=ys;
+    var now=new Date(); $('fcM').value=String(now.getMonth()+1); $('fcY').value=String(Math.min(2035,Math.max(1995,now.getFullYear()))); }
+  function SRSAGE(){ return srsAge(+$('fcY').value,+$('fcM').value); }
+  function renderAge(fromUser){
+    var a=SRSAGE(); $('srsAge').textContent=a;
+    [].forEach.call(document.querySelectorAll('.ab'),function(el){ el.classList.toggle('on',+el.getAttribute('data-a')===a); });
+    $('srsAgeTxt').textContent='Your 10-year withdrawal window runs from age '+a+' to '+(a+9)+' if you start withdrawing at '+a+'.';
+    if(fromUser){ $('iRet').value=a; renderPlan(); }
+  }
+
+  // ---------- plan engine (product summary v3.0) ----------
+  function simPolicy(o, I0){
+    var single=o.mode!=='cash5', P=o.P, pv=0, g=Math.pow(1+o.r,1/12), start=12*(o.ret-o.e), maxM=12*(100-o.e), paid=0, bon=0, rows=[], inc=0;
+    for(var t=0;t<maxM;t++){
+      var py=Math.floor(t/12)+1;
+      if(t%12===0){
+        if(single&&t===0){ pv+=P*0.95; paid+=P; }
+        if(!single&&py<=5){ pv+=P*(1-[.30,.20,.10,0,0][py-1]); paid+=P; }
+      }
+      var out=0;
+      if(t>=start&&pv>0){ var want=I0*Math.pow(1+o.step,Math.floor((t-start)/12)); out=Math.min(want,pv); pv-=out; inc+=out; }
+      if(py<=5) pv-=pv*(single?0.005:0.025)/12;
+      pv*=g;
+      var bb=0;
+      if((t+1)%12===0){ var yd=(t+1)/12; if(yd>=10&&(yd-10)%5===0&&pv>0){ bb=single?P*0.025:P*0.125; pv+=bb; bon+=bb; } }
+      rows.push({pv:pv,out:out,bon:bb});
+      if(t>=start&&pv<=0.5) break;
+    }
+    return {rows:rows,inc:inc,bon:bon,paid:paid,start:start};
+  }
+  function solveIncome(o){
+    var lo=0, hi=o.P*(o.mode==='cash5'?5:1);
+    for(var it=0;it<60;it++){ var mid=(lo+hi)/2, s=simPolicy(o,mid); if(s.rows.length<s.start+12*o.yrs) hi=mid; else lo=mid; }
+    return lo;
+  }
+  function runPlan(){
+    var mode=MODE==='srs'?'srs':segVal('iMode','data-m'), P=Math.max(0,+$('iPrem').value||0), age=Math.max(0,Math.min(75,+$('iAge').value||0)),
+        ret=+$('iRet').value, yrs=+$('iYrs').value, step=+$('iStep').value/100, r=+segVal('iR','data-r'),
+        rep=(MODE==='srs')?+$('iRep').value:1;
+    if(MODE==='srs') P=Math.min(P,cap());
+    var pols=[];
+    for(var j=0;j<rep;j++){ var e=age+j; if(ret-e<1) break; var o={mode:mode,P:P,e:e,ret:ret,yrs:Math.min(yrs,100-ret),step:step,r:r}; var I0=solveIncome(o); pols.push({o:o,I0:I0,s:simPolicy(o,I0),j:j}); }
+    return {mode:mode,P:P,age:age,ret:ret,yrs:Math.min(yrs,100-ret),step:step,r:r,rep:pols.length,pols:pols};
+  }
+  window.PRE={simPolicy:simPolicy,solveIncome:solveIncome,runPlan:runPlan,tax:tax,srsAge:srsAge};
+
+  function yearly(R){
+    var Y0=R.age, Y1=Math.min(100,R.ret+R.yrs+2), n=Y1-Y0, yr=[];
+    for(var i=0;i<n;i++) yr.push({age:Y0+i,pv:0,inc:0,bon:0,prem:0});
+    R.pols.forEach(function(p){ var off=p.j; if(off<n) yr[off].prem+=p.o.mode==='cash5'?0:p.o.P;
+      if(p.o.mode==='cash5') for(var q=0;q<5&&q<n;q++) yr[q].prem+=p.o.P;
+      p.s.rows.forEach(function(r,t){ var yi=off+Math.floor(t/12); if(yi<n){ yr[yi].inc+=r.out; yr[yi].bon+=r.bon; if(t%12===11||t===p.s.rows.length-1) yr[yi].pv+=(t%12===11?r.pv:0); } }); });
+    return yr;
+  }
+
+  function renderPlan(){
+    var srs=MODE==='srs', mode=srs?'srs':segVal('iMode','data-m');
+    var age=+$('iAge').value||0, rr=$('iRet');
+    var rmin=age>=66?76:50, rmax=age>=66?85:75; rr.min=rmin; rr.max=rmax;
+    if(+rr.value<rmin) rr.value=rmin; if(+rr.value>rmax) rr.value=rmax; if(+rr.value<=age) rr.value=Math.min(rmax,age+1);
+    $('iPremL').textContent=srs?'SRS premium each year':(mode==='cash5'?'Premium per year (5 years)':'Single premium');
+    var w='', P=+$('iPrem').value||0;
+    if(srs&&P>cap()) w='SRS limit is '+money(cap())+' a year. Using '+money(cap())+'.';
+    if(!srs&&mode==='cash5'&&P<6000) w='Minimum is S$6,000 a year.';
+    if(!srs&&mode==='cash5'&&age>65) w='The 5-year option is for ages up to 65. Use a single premium.';
+    $('iPremW').textContent=w;
+    var yr_=$('iYrs'); yr_.max=Math.max(10,100-(+rr.value)); if(+yr_.value>+yr_.max) yr_.value=yr_.max;
+    $('iRetV').textContent=rr.value; $('iYrsV').textContent=yr_.value+' years'; $('iStepV').textContent=$('iStep').value+'%'; $('iRepV').textContent=$('iRep').value+(+$('iRep').value===1?' year':' years');
+    var sa=SRSAGE();
+    $('iRetN').textContent=(+rr.value<sa)?'Before your SRS retirement age of '+sa+': withdrawals would be fully taxed with a 5% penalty.':'Your SRS retirement age is '+sa+' (see Step 3).';
+    $('iRetN').style.color=(+rr.value<sa)?'var(--red)':'';
+    $('iYrsN').textContent='Income from age '+rr.value+' to '+(+rr.value+(+yr_.value))+(srs?(+yr_.value===10?'. Matches the SRS 10-year withdrawal window.':'. SRS withdrawals are normally spread over 10 years.'):'.');
+    var R=runPlan(); if(!R.pols.length) return;
+    var totIn=R.pols.reduce(function(a,p){return a+p.s.paid;},0), I0=R.pols.reduce(function(a,p){return a+p.I0;},0),
+        totInc=R.pols.reduce(function(a,p){return a+p.s.inc;},0), bon=R.pols.reduce(function(a,p){return a+p.s.bon;},0);
+    var YR=yearly(R), ri=R.ret-R.age-1, pvRet=ri>=0&&YR[ri]?YR[ri].pv:0;
+    var inc=Math.max(0,+$('iInc').value||0), saveY=tax(inc)-tax(Math.max(0,inc-R.P)), taxTot=saveY*R.rep;
+    $('oIn').textContent=money(totIn);
+    $('oInS').textContent=srs?money(R.P)+' a year for '+R.rep+' years':(mode==='cash5'?money(R.P)+' a year for 5 years':'one single premium');
+    $('oTax').textContent=money(taxTot); $('oTaxS').textContent=money(saveY)+' a year at '+money(inc)+' income';
+    $('oPv').textContent=money(pvRet); $('oPvS').textContent='at age '+R.ret+(bon?', incl. Power-up Bonuses':'');
+    $('oInc').textContent=money(I0); $('oIncS').textContent='from age '+R.ret+' for '+R.yrs+' years'+(R.step?', rising '+pct(R.step)+' a year':'');
+    $('oTot2').textContent=money(totInc); $('oTot2S').textContent=totIn?(totInc/totIn).toFixed(2)+'x what you put in':'';
+    var yearInc=I0*12;
+    $('oCall').innerHTML=srs
+      ? 'Put in <b>'+money(totIn)+'</b>, save <b>'+money(taxTot)+'</b> in tax along the way, then receive about <b>'+money(totInc)+'</b> in total from age '+R.ret+'. Only half of each year&rsquo;s '+money(yearInc)+' is taxable: <b>'+money(tax(yearInc*0.5))+'</b> tax a year if you have no other income.'
+      : 'About <b>'+money(yearInc)+'</b> a year of income, every month from age '+R.ret+', <b>'+money(totInc)+'</b> in total.';
+    drawPlan(R,YR);
+    if(srs){
+      var h='<tr><th>Year</th><th>Age</th><th>Into SRS plan</th><th>Tax saved</th><th>Plan value (end of year)</th></tr>', cumIn=0, cumT=0;
+      for(var i=0;i<R.rep;i++){ cumIn+=R.P; cumT+=saveY; h+='<tr><td>'+(i+1)+'</td><td>'+(R.age+i)+'</td><td>'+money(R.P)+'</td><td>'+money(saveY)+'</td><td>'+money(YR[i]?YR[i].pv:0)+'</td></tr>'; }
+      h+='<tr class="tot"><td colspan="2">Total</td><td>'+money(cumIn)+'</td><td>'+money(cumT)+'</td><td></td></tr>';
+      h+='<tr class="ret"><td colspan="2">Age '+R.ret+'</td><td colspan="2">Value when income starts</td><td>'+money(pvRet)+'</td></tr>';
+      h+='<tr class="ret"><td colspan="2">Age '+R.ret+' to '+(R.ret+R.yrs)+'</td><td colspan="2">Monthly income</td><td>'+money(I0)+'/mth</td></tr>';
+      $('ybTable').innerHTML=h;
+    }
+    renderRecap(R,totIn,I0,totInc,bon,taxTot);
+  }
+
+  var ST=null;
+  function drawPlan(R,yr){
+    var W=760,H=300,pl=58,pr=14,pt=16,pb=30,iw=W-pl-pr,ih=H-pt-pb,n=yr.length,Y0=R.age;
+    var mxV=Math.max.apply(null,yr.map(function(d){return d.pv;}))*1.12||1, mxI=Math.max.apply(null,yr.map(function(d){return d.inc;}))||1;
+    var bw=iw/n, s='', Y=function(v){return pt+ih-ih*v/mxV;}, Yi=function(v){return pt+ih-ih*0.45*v/mxI;};
+    for(var t=0;t<=4;t++){ var v=mxV*t/4; s+='<line x1="'+pl+'" y1="'+Y(v)+'" x2="'+(W-pr)+'" y2="'+Y(v)+'" stroke="#eee6da"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10.5" fill="#6b6f76" font-family="Inter">'+k(v)+'</text>'; }
+    var xr=R.ret-Y0; s+='<rect x="'+(pl+bw*xr)+'" y="'+pt+'" width="'+(bw*Math.min(R.yrs,n-xr))+'" height="'+ih+'" fill="#e6f0eb" opacity=".6"/>';
+    s+='<text x="'+(pl+bw*xr+6)+'" y="'+(pt+14)+'" font-size="11" font-weight="700" fill="#4d7a68" font-family="Inter">Income years</text>';
+    var pts=yr.map(function(d,i){return [pl+bw*i+bw/2,Y(d.pv)];});
+    s+='<path d="M'+pts[0][0]+','+(pt+ih)+' '+pts.map(function(p){return 'L'+p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+' L'+pts[n-1][0]+','+(pt+ih)+' Z" fill="#9dbbdc" opacity=".75"/>';
+    s+='<path d="M'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' L')+'" fill="none" stroke="#4f7fb3" stroke-width="2"/>';
+    yr.forEach(function(d,i){ if(d.inc>0){ s+='<rect x="'+(pl+bw*i+bw*0.2)+'" y="'+Yi(d.inc)+'" width="'+bw*0.6+'" height="'+(pt+ih-Yi(d.inc))+'" fill="#4d7a68" rx="1.5"/>'; }
+      if(d.bon>0){ s+='<text x="'+(pl+bw*i+bw/2)+'" y="'+(Y(d.pv)-6)+'" text-anchor="middle" font-size="13" fill="#a3763f">&#9733;</text>'; }
+      if(d.age%5===0) s+='<text x="'+(pl+bw*i+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#1c2b3a" font-family="Inter">'+d.age+'</text>'; });
+    s+='<text x="'+(W-pr)+'" y="'+(H-10)+'" text-anchor="end" font-size="10.5" fill="#6b6f76" font-family="Inter">age</text>';
+    $('pChart').innerHTML=s; ST={yr:yr,pl:pl,bw:bw,W:W};
+  }
+  $('pChart').addEventListener('mousemove',function(e){ if(!ST) return; var r=$('pChart').getBoundingClientRect(), x=(e.clientX-r.left)*ST.W/r.width, i=Math.floor((x-ST.pl)/ST.bw), d=ST.yr[i], tt=$('tt'); if(!d){tt.classList.remove('on');return;}
+    tt.innerHTML='<b>Age '+d.age+'</b>'+(d.prem?'<br>Put in: '+money(d.prem):'')+'<br>Policy value: '+money(d.pv)+'<br>Income that year: '+money(d.inc)+(d.inc?' ('+money(d.inc/12)+'/mth)':'')+(d.bon?'<br>Power-up Bonus: '+money(d.bon):'');
+    tt.classList.add('on'); var b=$('pBox').getBoundingClientRect(), l=e.clientX-b.left+14; if(l+210>b.width) l=e.clientX-b.left-220; tt.style.left=l+'px'; tt.style.top=(e.clientY-b.top-10)+'px'; });
+  $('pChart').addEventListener('mouseleave',function(){ $('tt').classList.remove('on'); });
+
+  function renderRecap(R,totIn,I0,totInc,bon,taxTot){
+    var srs=MODE==='srs';
+    var cards=[
+      srs?['r1','While you work',money(taxTot),'less tax, from '+R.rep+' years of SRS top-ups']:['r1','Today','Set once','one plan, no rolling over or re-investing'],
+      ['r2','Growing', bon?money(bon):'Grows', bon?'in Power-up Bonuses, from year 10 and every 5 years':'invested for growth until retirement'],
+      ['r3','From age '+R.ret, money(I0)+'/mth', 'paid to you every month for '+R.yrs+' years'+(R.step?', rising '+pct(R.step)+' a year':'')],
+      ['r4','Always', '105%', 'of your policy value goes to your family if anything happens to you']];
+    $('recap').innerHTML=cards.map(function(c){ return '<div class="rc '+c[0]+'"><div class="w">'+c[1]+'</div><div class="big">'+c[2]+'</div><div class="d">'+c[3]+'</div></div>'; }).join('');
+  }
+
+  // static pieces
+  $('tlbar').innerHTML='<div style="width:16%;background:var(--bronze)">You put in<small>single or 5 years</small></div><div style="width:46%;background:var(--sky)">It grows<small>invested until your retirement age</small></div><div style="width:38%;background:var(--teal)">You get paid monthly<small>for the years you choose</small></div>';
+  $('pus').innerHTML=[10,15,20,25,30].map(function(y){ return '<span style="left:'+(16+(y/32)*70)+'%">Year '+y+'</span>'; }).join('')+'<span style="left:93%;color:var(--muted)">...</span>';
+  var SC=[12,11,10,9,8,7,6,5,4,3,0];
+  $('sbars').innerHTML=SC.map(function(v,i){ return '<div class="'+(v?'':'zero')+'" style="height:'+Math.max(3,v/12*100)+'%"><i>'+v+'%</i><span>'+(i<10?'Yr '+(i+1):'11+')+'</span></div>'; }).join('');
+
+  // mode switch
+  function setMode(m){
+    MODE=m; document.body.classList.toggle('m-srs',m==='srs'); document.body.classList.toggle('m-cash',m==='cash');
+    if(m==='srs'){ $('iPrem').value=cap(); $('iRet').value=SRSAGE(); $('iYrs').value=10; }
+    else { var cm=segVal('iMode','data-m'); $('iPrem').value=cm==='cash5'?12000:100000; $('iRet').value=65; $('iYrs').value=20; }
+    renderPlan();
+  }
+  segWire('modeSeg',function(b){ setMode(b.getAttribute('data-mode')); });
+
+  // wiring
+  function syncInc(src,dst){ $(dst).value=$(src).value; }
+  $('tInc').addEventListener('input',function(){ syncInc('tInc','iInc'); renderTax(); renderPlan(); });
+  $('iInc').addEventListener('input',function(){ syncInc('iInc','tInc'); renderTax(); renderPlan(); });
+  $('tSrs').addEventListener('input',renderTax);
+  segWire('tRes',function(){ $('tSrs').max=cap(); $('tSrs').value=cap(); if(MODE==='srs') $('iPrem').value=cap(); renderTax(); renderPlan(); });
+  ['iPrem','iAge','iRet','iYrs','iStep','iRep'].forEach(function(id){ $(id).addEventListener('input',renderPlan); });
+  segWire('iMode',function(b){ $('iPrem').value=b.getAttribute('data-m')==='cash5'?12000:100000; renderPlan(); });
+  segWire('iR',renderPlan);
+  ['fcM','fcY'].forEach(function(id){ $(id).addEventListener('change',function(){ renderAge(true); }); });
+  fillSel(); renderAge(false); $('iRet').value=SRSAGE();
+  renderIdle(); renderTax(); renderPlan();
+})();
+</script>
+</body>
+</html>
+</template>
+<template id="tpl-pre-notes"><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIA Platinum Retirement Elite: Advisor Notes</title>
+<style>
+  :root{--navy:#1c2b3a;--bronze:#a3763f;--red:#b4492f;--teal:#4d7a68;--cream:#faf7f2;--line:#e4ddd2;--muted:#6b6f76}
+  body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:var(--cream);color:#232323;line-height:1.6}
+  .wrap{max-width:920px;margin:0 auto;padding:40px 28px 60px}
+  .lock{background:#f6e4dd;color:var(--red);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:22px}
+  h1{font-family:Georgia,serif;color:var(--navy);font-size:32px;margin:0 0 6px}
+  h2{font-family:Georgia,serif;color:var(--navy);font-size:21px;margin:30px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 10px}
+  ul{padding-left:20px;margin:6px 0} li{margin:5px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0;background:#fff}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  th{background:#f2ece2;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)}
+  .q{font-weight:700;color:var(--navy);margin-top:14px}
+  .a{margin:4px 0 0}
+  .cite{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lock">Advisor notes. Internal reference only, do not screen-share with the client.</div>
+  <h1>AIA Platinum Retirement Elite</h1>
+  <p class="sub">Retirement income ILP: grows until the Target Retirement Age, then pays a Target Monthly Retirement Income by redeeming units. Source: Product Summary ver 3.0 (072025).</p>
+
+  <h2>1. Key numbers</h2>
+  <table>
+    <tr><th></th><th>Single premium (cash S$/US$, or SRS S$)</th><th>5-year regular (cash only)</th></tr>
+    <tr><td>Minimum</td><td>Not stated in the product summary: check the quote system</td><td>S$6,000 a year</td></tr>
+    <tr><td>Entry age</td><td>0 to 75 (66 to 75: single premium only)</td><td>0 to 65</td></tr>
+    <tr><td>Premium charge</td><td>5%</td><td>30%, 20%, 10%, then 0%</td></tr>
+    <tr><td>Supplementary charge (yrs 1-5)</td><td>0.50% p.a. of value</td><td>2.50% p.a. of value</td></tr>
+    <tr><td>Power-up Bonus</td><td>2.5% of single premium</td><td>12.5% of annual premium</td></tr>
+    <tr><td>Bonus timing</td><td colspan="2">End of year 10, then every 5 years. All premiums must be paid; partial withdrawals after year 5 reduce it.</td></tr>
+    <tr><td>Surrender charge</td><td>12% falling 1% a year to 3% in year 10, 0% from 11</td><td>50% falling 5% a year to 5% in year 10, 0% from 11</td></tr>
+    <tr><td>Partial withdrawal charge</td><td>Factor 0.136 (yr 1) to 0.031 (yr 10)</td><td>Factor 1.000 (yr 1) to 0.053 (yr 10)</td></tr>
+  </table>
+  <ul>
+    <li>Target Retirement Age: 50 to 75 (entry 66 to 75: 76 to 85). Target Payout Period: minimum 10 years, up to age 100. Stepped-up Income: 0% to 5% a year.</li>
+    <li>Death and terminal illness: 105% of policy value. Accidental death within 5 years: +10% of single premium, or +50% of regular premiums paid.</li>
+    <li>Income is not guaranteed. If value remains after the payout period, payments continue until it runs out; if it runs out early, the policy ends.</li>
+    <li>Premium holiday charge (regular): 35% p.a. of annualised premium until all 5 premiums are paid. Top-ups: 3% charge, minimum S$1,000.</li>
+  </ul>
+
+  <h2>2. Using the deck</h2>
+  <ul>
+    <li><b>Toggle at the top:</b> SRS for tax-saving conversations (Steps 1 to 3, SRS single premium only); Cash for single versus 5-year.</li>
+    <li>SRS default: age 35, S$150k income, S$15,300 a year for 10 years, income from the SRS retirement age for 10 years, 4% net. The income field is shared between Step 1 and the 10-year plan.</li>
+    <li>Pick the client&rsquo;s first SRS contribution month in Step 3; it sets the SRS retirement age (62 / 63 / 64) and the income start age.</li>
+    <li>The engine is built from the product summary, with returns after fund charges. Calibration point so far: male 36, SRS S$15,300, income from 63 quoted at about S$1,050 a month, which matches a 10-year payout at about 7% net in the deck (likely AIA&rsquo;s 8% illustration rate). Always show the 4% case too and sign off on the official Policy Illustration.</li>
+  </ul>
+
+  <h2>3. SRS points to get right</h2>
+  <ul>
+    <li>Contribution cap: S$15,300 a year (citizen/PR), S$35,700 (foreigner). Relief counts towards the S$80,000 personal relief cap. Contribute by 31 Dec.</li>
+    <li>SRS retirement age is locked at the first contribution: before 1 Jul 2022 = 62; 1 Jul 2022 to 30 Jun 2026 = 63; from 1 Jul 2026 = 64.</li>
+    <li>From that age, 50% of each withdrawal is taxable, spread over 10 years from the first penalty-free withdrawal. Before it: 100% taxable plus 5% penalty.</li>
+    <li>Life annuities are exempt from the 10-year limit; this plan is an ILP, so assume it is not. Anything left in SRS after the 10-year window is deemed withdrawn. A 10-year payout keeps it clean; confirm with AIA how payouts beyond 10 years are treated for SRS policies.</li>
+    <li>Payouts from an SRS policy go into the SRS account; the client withdraws under SRS rules.</li>
+  </ul>
+
+  <h2>4. Objections and responses</h2>
+  <div class="q">&ldquo;I can just invest my SRS in ETFs.&rdquo;</div>
+  <p class="a">Yes, and that works for disciplined investors. This plan is for clients who want the income set up for them: it decides the drawdown, pays monthly, adds Power-up Bonuses and a 105% death benefit.</p>
+  <div class="q">&ldquo;Is the monthly income guaranteed?&rdquo;</div>
+  <p class="a">No. It is paid from the policy value, so lower returns mean a lower income or a shorter payout. Show the 3% and 4% cases.</p>
+  <div class="q">&ldquo;What if I need the money before retirement?&rdquo;</div>
+  <p class="a">Surrender and withdrawal charges apply for 10 years, and for SRS money an early withdrawal is fully taxed with a 5% penalty. Only use money meant for retirement.</p>
+
+  <h2>5. Compliance</h2>
+  <ul>
+    <li>ILP: investment risk including loss of principal; income and payout period are not guaranteed; past performance is not indicative.</li>
+    <li>The deck is an illustration, not the Policy Illustration. It is not tax advice.</li>
+  </ul>
+  <p class="cite">Sources: AIA Platinum Retirement Elite Product Summary ver 3.0 (072025); IRAS SRS pages (contributions, relief and withdrawals).</p>
 </div>
 </body>
 </html>
